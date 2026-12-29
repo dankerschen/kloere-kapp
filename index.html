@@ -62,10 +62,10 @@ background:radial-gradient(70% 16% at 22% 52%,var(--sky) 30%,transparent),radial
 .big{font:800 4.8rem/1 var(--display);color:var(--acc)}
 .count>div:nth-child(2){flex:1;min-width:9em;font-size:1.2rem;line-height:1.25}
 .trail{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}
-.trail i{flex:1 0 6px;max-width:12px;height:22px;border-radius:6px;background:var(--soft)}
+.trail i{flex:1 0 5px;max-width:12px;height:22px;border-radius:6px;background:var(--soft)}
 .trail i.dry{background:var(--dry)}
 .trail i.wet{background:repeating-linear-gradient(135deg,var(--wet) 0 3px,var(--wet-bg) 3px 6px)}
-.trail i.now{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--broom)}
+.trail i.now{position:relative;z-index:1;margin:0 3px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--broom)}
 .lift{flex:0 0 100%;margin:10px 0 0}
 .why{margin:0 0 18px;font:italic 500 1.3rem/1.35 var(--display)}
 
@@ -288,7 +288,7 @@ haut(){
  const from=run?start:new Date(now.getFullYear(),now.getMonth(),1);
  const trail=s.len>62?"":Array.from({length:s.len},(_,n)=>{const k=iso(add(from,n));return`<i class="${dayClass(k)}${k===key?" now":""}"></i>`}).join("");
  return`<header class="hero" data-fog="${(.92*(1-Math.min(1,s.dry/s.len))).toFixed(3)}"><img src="img/dall.webp" alt="" width="900" height="956"><span class="mist"></span><h1>Kloere Kapp</h1></header>
- <div class="count"><div class="big">${s.dry}</div><div><b>vun ${s.len} Deeg ouni Alkohol</b><div class="mute">${period}</div></div>${trail?`<div class="trail" aria-hidden="true">${trail}</div>`:""}${s.dry<s.len?`<p class="mute lift">Mat all Dag ouni Alkohol verzitt sech den Niwwel e bëssen.</p>`:""}</div>${S.why?`<p class="why">„${esc(S.why)}“</p>`:""}
+ <div class="count"><div class="big">${s.dry}</div><div><b>vun ${s.len} Deeg ouni Alkohol</b><div class="mute">${period}</div></div>${trail?`<div class="trail" aria-hidden="true">${trail}</div>`:""}${s.dry<s.len?`<p class="mute lift">Mat all Dag ouni Alkohol verzitt sech den Niwwel e bëssen.</p>`:""}</div>${S.why.trim()?`<p class="why">„${esc(S.why.trim())}“</p>`:""}
  <div class="card checkin"><h2>${long(now)}</h2>${run?`<div class="daynum">Dag ${i+1} vun ${S.len}</div>`:""}${e?`<p>${e.dry?"✅ Haut ass en Dag ouni Alkohol. Flott!":"🟠 Haut mat Alkohol agedroen."}</p><button data-day="${key}">Änneren</button>`:
   `<p>Wéi war däin Dag?</p><div class="row"><button class="pri" data-quick="${key}">Ouni Alkohol</button><button data-day="${key}" data-wet="1">Mat Alkohol</button></div>`}</div>
  ${missed?`<div class="card"><p>Gëschter ass nach net agedroen.</p><button data-day="${y}">Gëschter androen</button></div>`:""}
