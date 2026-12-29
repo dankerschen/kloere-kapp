@@ -40,6 +40,9 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .row>label{flex:1 1 130px}
 .row>button{min-width:min-content;padding-left:12px;padding-right:12px}
 .row>.step{flex:0 0 48px;padding:0;font-size:1.4rem}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--soft);border-radius:14px;margin-bottom:16px}
+.seg button{border:0;border-radius:11px}.seg button[aria-pressed="true"]{background:var(--feature);color:var(--feature-ink)}
+.seg+.card{border-top:0;padding-top:0}
 .nav-row{align-items:center;margin-bottom:12px}.nav-row h2{text-align:center;margin:0}
 
 /* sections are separated by a rule, not boxed */
@@ -251,6 +254,31 @@ const dayClass=k=>{const e=S.days[k];return e?(e.dry?"dry":"wet"):""};
 const statBox=(v,t)=>`<div class="stat"><b>${v}</b>${t}</div>`;
 const statGrid=s=>`<div class="stats">${statBox(s.cur,"Deeg no-enaner")}${statBox(eur(s.money),"gespuert")}${statBox(Math.round(s.kcal).toLocaleString("de-LU"),"kcal manner")}${statBox(Math.round(s.units),"Eenheete manner")}</div>`;
 
+let span="mount";
+function monthPanel(){
+ const today=iso(new Date());
+ const m=month||(month=new Date(new Date().getFullYear(),new Date().getMonth(),1));
+ const s=monthStats(m.getFullYear(),m.getMonth());
+ const first=(m.getDay()+6)%7,n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+ let cells=["Mé","Dë","Më","Do","Fr","Sa","So"].map(x=>`<span>${x}</span>`).join("")+"<div></div>".repeat(first);
+ for(let k=1;k<=n;k++){
+  const d=new Date(m.getFullYear(),m.getMonth(),k),key=iso(d),e=S.days[key],off=key>today;
+  const state=e?(e.dry?"ouni Alkohol":"mat Alkohol"):"näischt agedroen";
+  cells+=`<button data-day="${key}" class="${e?(e.dry?"dry":"wet"):""} ${key===today?"today":""}" aria-label="${k}. ${MOUNT[m.getMonth()]}: ${state}" ${off?"disabled":""}>${k}</button>`;
+ }
+ return`<div class="card"><div class="row nav-row">
+ <button class="step" data-month="-1" aria-label="Mount virdrun">‹</button><h2>${MOUNT[m.getMonth()]} ${m.getFullYear()}</h2><button class="step" data-month="1" aria-label="Nächste Mount">›</button></div>
+ <div class="cal">${cells}</div><p class="mute"><span class="key"></span>ouni Alkohol &nbsp; <span class="key wet"></span>mat Alkohol<br> Tipp op en Dag, fir en anzedroen.</p></div>
+ <div class="card"><h2>Am ${MOUNT[m.getMonth()]}</h2><div class="stats">${statBox(s.dry,"Deeg ouni Alkohol")}${statBox(s.logged-s.dry,"Deeg mat Alkohol")}${statBox(eur(s.money),"gespuert")}${statBox(s.best,"längst Serie")}</div></div>`;
+}
+function yearPanel(){
+ const y=year||(year=new Date().getFullYear());let dry=0,logged=0,money=0;
+ const rows=MOUNT.map((n,m)=>{const s=monthStats(y,m);dry+=s.dry;logged+=s.logged;money+=s.money;
+  return`<button class="mon" data-open="${y}-${m}"><span>${n}</span><span class="strip" aria-hidden="true">${Array.from({length:s.len},(_,k)=>`<i class="${dayClass(iso(new Date(y,m,k+1)))}"></i>`).join("")}</span><small>${s.logged?s.dry+" / "+s.len:"–"}</small></button>`}).join("");
+ return`<div class="card"><div class="row nav-row"><button class="step" data-year="-1" aria-label="Joer virdrun">‹</button><h2>${y}</h2><button class="step" data-year="1" aria-label="Nächst Joer">›</button></div>${rows}<p class="mute">Deeg ouni Alkohol pro Mount. Tipp op e Mount, fir de Kalenner opzemaachen.</p></div>
+ <div class="stats">${statBox(dry,"Deeg ouni Alkohol")}${statBox(logged,"Deeg agedroen")}${statBox(eur(money),"gespuert")}</div>`;
+}
+
 const VIEWS={
 haut(){
  const now=new Date(),start=parse(S.start),i=diff(start,now),key=iso(now),e=S.days[key],run=i>=0&&i<S.len;
@@ -271,20 +299,8 @@ haut(){
  ${statGrid(s)}`;
 },
 kal(){
- const today=iso(new Date());
- const m=month||(month=new Date(new Date().getFullYear(),new Date().getMonth(),1));
- const s=monthStats(m.getFullYear(),m.getMonth());
- const first=(m.getDay()+6)%7,n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
- let cells=["Mé","Dë","Më","Do","Fr","Sa","So"].map(x=>`<span>${x}</span>`).join("")+"<div></div>".repeat(first);
- for(let k=1;k<=n;k++){
-  const d=new Date(m.getFullYear(),m.getMonth(),k),key=iso(d),e=S.days[key],off=key>today;
-  const state=e?(e.dry?"ouni Alkohol":"mat Alkohol"):"näischt agedroen";
-  cells+=`<button data-day="${key}" class="${e?(e.dry?"dry":"wet"):""} ${key===today?"today":""}" aria-label="${k}. ${MOUNT[m.getMonth()]}: ${state}" ${off?"disabled":""}>${k}</button>`;
- }
- return`<h1>Kalenner</h1><div class="card"><div class="row nav-row">
- <button class="step" data-month="-1" aria-label="Mount virdrun">‹</button><h2>${MOUNT[m.getMonth()]} ${m.getFullYear()}</h2><button class="step" data-month="1" aria-label="Nächste Mount">›</button></div>
- <div class="cal">${cells}</div><p class="mute"><span class="key"></span>ouni Alkohol &nbsp; <span class="key wet"></span>mat Alkohol<br> Tipp op en Dag, fir en anzedroen.</p></div>
- <div class="card"><h2>Am ${MOUNT[m.getMonth()]}</h2><div class="stats">${statBox(s.dry,"Deeg ouni Alkohol")}${statBox(s.logged-s.dry,"Deeg mat Alkohol")}${statBox(eur(s.money),"gespuert")}${statBox(s.best,"längst Serie")}</div></div>`;
+ const tabs=[["mount","Mount"],["joer","Joer"]].map(([v,n])=>`<button data-span="${v}" aria-pressed="${span===v}">${n}</button>`).join("");
+ return`<h1>Kalenner</h1><div class="seg" role="group" aria-label="Zäitraum">${tabs}</div>${span==="joer"?yearPanel():monthPanel()}`;
 },
 rechner(){
  return`<h1>Eenheete-Rechner</h1><div class="card"><p class="mute">Wéi vill ass an der Ronn? 1 Eenheet = 10 g reinen Alkohol.</p>
@@ -296,13 +312,6 @@ rechner(){
  <p id="bac" role="status"></p>
  <div class="warn"><b>Ni fir ze decidéieren, ob s du fuere kanns.</b> Déi richteg Wäerter kënnen däitlech anescht sinn (Iessen, Gesondheet, Medikamenter). Wann s du gedronk hues, fuer net.</div></div>
  <div class="card"><h2>Eegent Gedrénks</h2><div class="row"><label>Quantitéit (ml)<input id="ml" type="number" min="0" inputmode="numeric" value="500"></label><label>Alkohol (% vol)<input id="pct" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="5"></label></div><p id="own"></p></div>`;
-},
-joer(){
- const y=year||(year=new Date().getFullYear());let dry=0,logged=0,money=0;
- const rows=MOUNT.map((n,m)=>{const s=monthStats(y,m);dry+=s.dry;logged+=s.logged;money+=s.money;
-  return`<button class="mon" data-open="${y}-${m}"><span>${n}</span><span class="strip" aria-hidden="true">${Array.from({length:s.len},(_,k)=>`<i class="${dayClass(iso(new Date(y,m,k+1)))}"></i>`).join("")}</span><small>${s.logged?s.dry+" / "+s.len:"–"}</small></button>`}).join("");
- return`<h1>Joer</h1><div class="card"><div class="row nav-row"><button class="step" data-year="-1" aria-label="Joer virdrun">‹</button><h2>${y}</h2><button class="step" data-year="1" aria-label="Nächst Joer">›</button></div>${rows}<p class="mute">Deeg ouni Alkohol pro Mount. Tipp op e Mount, fir de Kalenner opzemaachen.</p></div>
- <div class="stats">${statBox(dry,"Deeg ouni Alkohol")}${statBox(logged,"Deeg agedroen")}${statBox(eur(money),"gespuert")}</div>`;
 },
 badges(){
  const s=stats();
@@ -326,7 +335,6 @@ mei(){
 const NAV=[
  ["haut","Haut","M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"],
  ["kal","Kalenner","M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M3 10h18M8 3v4M16 3v4"],
- ["joer","Joer","M5 21v-7M12 21V4M19 21v-11"],
  ["rechner","Rechner","M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M8 7h8M8 12h1M12 12h0M16 12h0M8 16h1M12 16h0M16 16h0"],
  ["badges","Badgen","M12 3a6 6 0 1 0 0 12a6 6 0 0 0 0-12M9 14l-2 7l5-3l5 3l-2-7"],
  ["mei","Méi","M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"]];
@@ -463,8 +471,9 @@ document.addEventListener("click",ev=>{
  else if(a.go){view=a.go;render();scrollTo(0,0)}
  else if(a.quick){setDay(a.quick,{dry:true,mood:0,note:"",drinks:{}});save();render()}
  else if(a.day)openDay(a.day,a.wet);
+ else if(a.span){span=a.span;render()}
  else if(a.year){year+=+a.year;render()}
- else if(a.open){const[y,m]=a.open.split("-").map(Number);month=new Date(y,m,1);view="kal";render();scrollTo(0,0)}
+ else if(a.open){const[y,m]=a.open.split("-").map(Number);month=new Date(y,m,1);view="kal";span="mount";render();scrollTo(0,0)}
  else if(a.month){month=new Date(month.getFullYear(),month.getMonth()+ +a.month,1);render()}
  else if(a.calc){calc[a.calc]=Math.max(0,(calc[a.calc]||0)+ +a.n);updCalc()}
  else if(a.dry!==undefined){draft.dry=a.dry==="1";drawDay()}
