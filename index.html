@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="lb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kloere Kapp</title>
+<meta name="claude:search" content="En Tracker op Lëtzebuergesch fir Deeg ouni Alkohol, d'ganzt Joer a mat enger Challenge wéi Dry January. Et dréit een all Dag an, gesäit de Kalenner, d'Joresiwwersiicht, gespuert Suen a Kalorien, Badgen an Tipps. Et gëtt och en Eenheete-Rechner an eng Ootemübung géint d'Loscht.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1456c4">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+.or{text-align:center;color:var(--mute);margin:10px 0;font-size:.9rem}.acc input{margin-bottom:8px}.acc .wide{width:100%}.link{border:0;padding:8px 0;text-decoration:underline;color:var(--mute)}
+#sync{min-height:1.2em}
+/* layout: one phone column, a glass of water that fills with dry days, then flat panels */
+:root{--bg:#eef4fb;--card:#fff;--ink:#10243e;--mute:#52667f;--line:#d5e0ee;--acc:#1456c4;--acc-ink:#fff;--soft:#e3eefc;--dry:#1668c7;--dry-ink:#fff;--wet:#f08a6c;--wet-ink:#3d1204;--water:#a9d6fb;--sun:#f2a900;
+--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1624;--card:#132235;--ink:#e9f1fb;--mute:#9db0c8;--line:#25394f;--acc:#6db7ff;--acc-ink:#06203a;--soft:#1a3350;--dry:#4fb3f6;--dry-ink:#04223b;--wet:#ff9a7a;--wet-ink:#3d1204;--water:#1f5f94;--sun:#ffc94d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1624;--card:#132235;--ink:#e9f1fb;--mute:#9db0c8;--line:#25394f;--acc:#6db7ff;--acc-ink:#06203a;--soft:#1a3350;--dry:#4fb3f6;--dry-ink:#04223b;--wet:#ff9a7a;--wet-ink:#3d1204;--water:#1f5f94;--sun:#ffc94d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);padding-bottom:calc(88px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
+main{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 0}
+h1{font:800 2rem/1.1 var(--display);letter-spacing:-.02em;margin:0 0 16px}
+h2{font:600 1.15rem/1.25 var(--display);margin:0 0 10px;text-wrap:balance}
+p{margin:6px 0 12px}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:12px}
+.card>:last-child{margin-bottom:0}
+.mute{color:var(--mute);font-size:.9rem}
+button{font:600 1rem var(--body);border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:11px 16px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+button.sel{background:var(--soft);border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto;min-width:0}
+.row>label{flex:1 1 130px}
+.row>button{min-width:min-content;padding-left:12px;padding-right:12px}
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.moods button{padding:10px 0;font-size:1.25rem}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:47px}
+h1,h2,p,.stat,.badge{overflow-wrap:anywhere}
+.hero{display:flex;gap:20px;align-items:center;padding:4px 4px 20px}
+.glass{width:108px;height:148px;flex:none;border:4px solid var(--ink);border-top:0;border-radius:6px 6px 30px 30px;position:relative;overflow:hidden;background:var(--card)}
+.glass span{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p)*.92%);background:var(--water);transition:height .8s}
+.glass span::before{content:"";position:absolute;top:-6px;left:-20%;width:140%;height:12px;border-radius:50%;background:var(--water)}
+.glass span[style$=":0"]{display:none}
+.hero>div:last-child{min-width:0}
+.big{font:800 4.5rem/1 var(--display);letter-spacing:-.04em;color:var(--acc)}
+.why{margin:0 4px 16px;font-style:italic;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.card .stats{margin-bottom:0}
+.stat{background:var(--card);border-radius:18px;padding:14px;color:var(--mute);font-size:.9rem}
+.card .stat{background:var(--soft)}
+.stat b{display:block;font:800 1.7rem/1.2 var(--display);color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.cal span{font-size:.75rem;font-weight:700;color:var(--mute);padding-bottom:4px}
+.cal button{padding:0;aspect-ratio:1;border-radius:50%;font-size:.95rem;border-color:transparent;background:var(--bg)}
+.cal button:disabled{background:transparent}
+.cal .dry{background:var(--dry);color:var(--dry-ink)}
+.cal .wet{background:var(--wet);color:var(--wet-ink)}
+.cal .today{outline:3px solid var(--sun);outline-offset:1px}
+.key{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
+label{display:block;font-size:.9rem;color:var(--mute);margin-bottom:10px}
+input,textarea{width:100%;font:1rem var(--body);padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.drink{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.drink button{width:42px;height:42px;padding:0}.drink output{width:28px;text-align:center;font-weight:700}
+.drink+.stats{margin-top:14px}
+.week{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;column-gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.week b{grid-column:1/-1;margin-bottom:4px}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.badge{border:1.5px dashed var(--line);border-radius:18px;padding:12px 6px;font-size:.82rem;font-weight:600;color:var(--mute);line-height:1.3}
+.badge.on{border:1.5px solid var(--acc);background:var(--soft);color:var(--ink)}
+.badge i{display:block;font-style:normal;font-size:2rem;filter:grayscale(1);opacity:.55;margin-bottom:4px}
+.badge.on i{filter:none;opacity:1}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{overflow:hidden;border:0;flex:1;min-width:0;max-width:90px;font-size:.7rem;color:var(--mute);padding:4px 0;border-radius:14px}
+nav svg{display:block;width:44px;height:28px;margin:0 auto 2px;padding:3px 11px;border-radius:999px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current]{color:var(--ink)}
+nav button[aria-current] svg{background:var(--soft);color:var(--acc)}
+button.mon{display:grid;grid-template-columns:minmax(min-content,5.6em) minmax(30px,1fr) max-content;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 2px;font-weight:400}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}.bar span{display:block;height:100%;background:var(--dry)}
+dialog{border:0;border-radius:24px;background:var(--card);color:var(--ink);width:min(480px,94vw);max-height:90vh;padding:20px}
+dialog::backdrop{background:#06132699}
+.orb{width:90px;height:90px;border-radius:50%;background:var(--water);border:3px solid var(--acc);margin:40px auto;transition:transform 4s ease-in-out}
+ul{padding-left:20px;margin:6px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<dialog id="dlg"></dialog>
+<script src="firebase-config.js"></script>
+<script>
+"use strict";
+const KEY="drechen-januar-v1";
+const MOUNT=["Januar","Februar","Mäerz","Abrëll","Mee","Juni","Juli","August","September","Oktober","November","Dezember"];
+const DEEG=["Sonndeg","Méindeg","Dënschdeg","Mëttwoch","Donneschdeg","Freideg","Samschdeg"];
+const DRINKS=[
+ // id, numm, emoji, ml, % vol, kcal, €
+ ["beier","Béier (33 cl)","🍺",330,4.8,140,3.5],
+ ["wain","Wäin (12,5 cl)","🍷",125,12.5,105,5],
+ ["cremant","Crémant (10 cl)","🥂",100,12,85,6],
+ ["schnaps","Drëpp (4 cl)","🥃",40,40,90,4],
+ ["cocktail","Cocktail","🍹",200,12,220,10]];
+const TIPPS=[
+"Schreif op, firwat s du matméchs. Wann et schwéier gëtt, lies et nach eng Kéier.",
+"Sot et enger Persoun, där s du vertraus. Zu zwee geet et méi liicht.",
+"Fëll de Frigo mat Saachen, déi s du gär drénks: Sprudel, Jus, alkoholfräi Béier.",
+"Plang haut eppes fir den Owend, wat näischt mat Drénken ze dinn huet.",
+"D'Loscht kënnt wéi eng Well a geet erëm. Waart 10 Minutten.",
+"Gëff dengem alkoholfräie Gedrénks e schéint Glas, Äis an eng Zitrounescheif.",
+"Déi éischt Woch ass bal eriwwer. Wéi schléifs du?",
+"E Spazéiergang vun 20 Minutten hëlleft géint Stress.",
+"„Nee merci, ech maachen den dréche Januar.“ Méi muss een net erklären.",
+"Kuck, wat s du schonn u Suen gespuert hues. Wat géifs du dir domat leeschten?",
+"Huel eng Fläsch Waasser mat, wou s de och gees.",
+"Probéier haut e Mocktail: Ingwer, Limett, Mënz a Sprudel.",
+"Wéini hues du am léifsten Alkohol gedronk? Iwwerlee, wat s du amplaz maache kanns.",
+"Bal d'Halschent! Belount dech mat eppes Klengem.",
+"Halschent vum Mount. Du kanns houfreg op dech sinn.",
+"Iess reegelméisseg. Honger mécht d'Loscht dacks méi staark.",
+"Muer ass och nach en Dag. Konzentréier dech nëmmen op haut.",
+"Beweeg dech: danzen, schwammen, Vëlo fueren, wat dir Spaass mécht.",
+"Ee Rutsch ass net d'Enn. Maach einfach weider.",
+"Géi haut eng hallef Stonn méi fréi an d'Bett.",
+"Dräi Wochen! Mierks du en Ënnerscheed bei der Energie oder der Haut?",
+"Ruff eng Frëndin oder e Frënd un, deen s du laang net héieren hues.",
+"Kach e Rezept, dat s du nach ni probéiert hues.",
+"Wann s du an d'Wiertschaft gees, bestell als éischt eppes ouni Alkohol.",
+"Schreif dräi Saachen op, fir déi s du dankbar bass.",
+"Iwwerlee schonn, wéi s du am Februar drénke wëlls.",
+"Alkoholfräi Deeg all Woch ze halen, ass e gutt Zil fir duerno.",
+"Du hues gewisen, datt s du Nee soe kanns.",
+"Bal um Zil. Wat war méi einfach, wéi s de geduecht hues?",
+"Plang, wéi s du deen dréche Januar feiers.",
+"Leschten Dag. Bravo! Huel dir Zäit, fir zréckzekucken."];
+const BADGES=[
+ ["🌱","Éischten Dag",s=>s.dry>=1],["🔥","3 Deeg no-enaner",s=>s.best>=3],["⭐","Eng Woch no-enaner",s=>s.best>=7],
+ ["🌗","Halschent gepackt",s=>s.dry>=Math.ceil(s.len/2)],["🏔️","21 dréchen Deeg",s=>s.dry>=21],["🏆","Ganze Mount",s=>s.dry>=s.len],
+ ["🎉","Éischte Weekend",s=>s.weekend],["💶","100 € gespuert",s=>s.money>=100],["✍️","10 Notizen",s=>s.notes>=10]];
+
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const diff=(a,b)=>Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);
+const long=d=>DEEG[d.getDay()]+", "+d.getDate()+". "+MOUNT[d.getMonth()];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const eur=n=>n.toLocaleString("de-LU",{maximumFractionDigits:0})+" €";
+
+function defaults(){
+ const n=new Date(), y=n.getMonth()<2?n.getFullYear():n.getFullYear()+1;
+ return{start:y+"-01-01",len:31,why:"",week:{beier:4,wain:3,cremant:1,schnaps:0,cocktail:1},price:Object.fromEntries(DRINKS.map(d=>[d[0],d[6]])),days:{},gone:{},setT:0,owner:""};
+}
+// Kee vertraue am gespäicherten oder importéierten Inhalt
+function clean(o){
+ const d=defaults(), num=(v,x)=>Number.isFinite(+v)&&+v>=0?Math.min(+v,999):x;
+ if(!o||typeof o!=="object")return d;
+ if(/^\d{4}-\d\d-\d\d$/.test(o.start))d.start=o.start;
+ d.len=Math.max(1,Math.min(366,Math.round(num(o.len,31))||31));
+ d.why=String(o.why||"").slice(0,500);
+ for(const[id]of DRINKS){d.week[id]=num(o.week?.[id],d.week[id]);d.price[id]=num(o.price?.[id],d.price[id])}
+ for(const[k,v]of Object.entries(o.days||{})){
+  if(!/^\d{4}-\d\d-\d\d$/.test(k)||!v)continue;
+  d.days[k]={t:+v.t||0,dry:!!v.dry,mood:num(v.mood,0),note:String(v.note||"").slice(0,500),drinks:{}};
+  for(const[id]of DRINKS)if(num(v.drinks?.[id],0))d.days[k].drinks[id]=num(v.drinks[id],0);
+ }
+ for(const[k,t]of Object.entries(o.gone||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&+t>0)d.gone[k]=+t;
+ d.setT=+o.setT||0;d.owner=String(o.owner||"");
+ return d;
+}
+// Zwee Stänn zesummeféieren: pro Dag gewënnt déi méi nei Ännerung, och eng Läschung
+function merge(a,b){
+ const set=b.setT>a.setT?b:a,out={...set,days:{},gone:{},owner:a.owner||b.owner};
+ for(const k of new Set([a,b].flatMap(x=>[...Object.keys(x.days),...Object.keys(x.gone)]))){
+  const e=[a.days[k],b.days[k]].filter(Boolean).sort((x,y)=>y.t-x.t)[0],g=Math.max(a.gone[k]||0,b.gone[k]||0);
+  if(e&&e.t>=g)out.days[k]=e;else out.gone[k]=g;
+ }
+ return out;
+}
+let S, saveOk=true;
+try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=defaults();saveOk=false}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}};
+const save=()=>{store();queueSync()};
+const setDay=(k,e)=>{S.days[k]={...e,t:Date.now()};delete S.gone[k]};
+const delDay=k=>{delete S.days[k];S.gone[k]=Date.now()};
+
+const units=(ml,pct)=>ml*pct/100*0.789/10; // 1 Eenheet = 10 g reinen Alkohol
+const weekSum=f=>DRINKS.reduce((t,d)=>t+S.week[d[0]]*f(d),0);
+function stats(start=parse(S.start),len=S.len){
+ let dry=0,run=0,best=0,weekend=false,notes=0,cur=0,logged=0;
+ for(let i=0;i<len;i++){
+  const d=add(start,i),e=S.days[iso(d)];
+  if(e){logged++;if(e.note)notes++}
+  if(e?.dry){dry++;run++;best=Math.max(best,run);
+   if(d.getDay()===0&&S.days[iso(add(d,-1))]?.dry&&i>0)weekend=true}
+  else run=0;
+ }
+ // aktuell Serie: vun haut (oder gëschter, wann haut nach eidel ass) no hannen
+ let d=new Date();if(!S.days[iso(d)])d=add(d,-1);
+ while(S.days[iso(d)]?.dry){cur++;d=add(d,-1)}
+ return{dry,best,cur,weekend,notes,logged,len,
+  money:dry*weekSum(x=>S.price[x[0]])/7,kcal:dry*weekSum(x=>x[5])/7,units:dry*weekSum(x=>units(x[3],x[4]))/7};
+}
+
+const monthStats=(y,m)=>stats(new Date(y,m,1),new Date(y,m+1,0).getDate());
+let view="haut", month=null, year=null;
+const statBox=(v,t)=>`<div class="stat"><b>${v}</b>${t}</div>`;
+const statGrid=s=>`<div class="stats">${statBox(s.cur,"Deeg no-enaner")}${statBox(eur(s.money),"gespuert")}${statBox(Math.round(s.kcal).toLocaleString("de-LU"),"kcal manner")}${statBox(Math.round(s.units),"Eenheete manner")}</div>`;
+
+const VIEWS={
+haut(){
+ const now=new Date(),start=parse(S.start),i=diff(start,now),key=iso(now),e=S.days[key],run=i>=0&&i<S.len;
+ const s=run?stats():monthStats(now.getFullYear(),now.getMonth()),period=run?"an der Challenge":"am "+MOUNT[now.getMonth()];
+ const y=iso(add(now,-1)),missed=Object.keys(S.days).length&&!S.days[y];
+ const c=stats(),done=i>=S.len&&c.logged;
+ return`<h1>Kloere Kapp</h1>
+ <div class="hero"><div class="glass" aria-hidden="true"><span style="--p:${Math.min(100,s.dry/s.len*100)}"></span></div><div><div class="big">${s.dry}</div><b>vun ${s.len} dréchen Deeg</b><div class="mute">${period}</div></div></div>${S.why?`<p class="why">„${esc(S.why)}“</p>`:""}
+ <div class="card"><h2>${long(now)}${run?" · Dag "+(i+1):""}</h2>${e?`<p>${e.dry?"✅ Haut ass e dréchenen Dag. Flott!":"🟠 Haut hues du eppes gedronk. Muer geet et weider."}</p><button data-day="${key}">Änneren</button>`:
+  `<p>Wéi war däin Dag?</p><div class="row"><button class="pri" data-quick="${key}">Ouni Alkohol</button><button data-day="${key}" data-wet="1">Ech hu gedronk</button></div>`}</div>
+ ${missed?`<div class="card"><p>Gëschter ass nach net agedroen.</p><button data-day="${y}">Gëschter androen</button></div>`:""}
+ ${i<0?`<div class="card"><h2>Nach ${-i} ${-i===1?"Dag":"Deeg"} bis d'Challenge</h2><p>Den ${start.getDate()}. ${MOUNT[start.getMonth()]} ${start.getFullYear()} geet et lass.</p><button data-go="mei">Astellen</button></div>`:""}
+ ${done?`<div class="card"><h2>${c.dry>=S.len?"Challenge gepackt! 🏆":"D'Challenge ass eriwwer 🎉"}</h2><p>${c.dry} vun ${S.len} Deeg ouni Alkohol. Du kanns ëmmer weider androen.</p></div>`:""}
+ ${run?`<div class="card"><h2>Tipp vum Dag</h2>${TIPPS[i%TIPPS.length]}</div>`:""}
+ <div class="card"><h2>Loscht op e Glas?</h2><p class="mute">Eng Minutt roueg ootmen hëlleft, d'Well ze iwwerstoen.</p><button id="breathe">Ootmen ufänken</button></div>
+ ${statGrid(s)}`;
+},
+kal(){
+ const today=iso(new Date());
+ const m=month||(month=new Date(new Date().getFullYear(),new Date().getMonth(),1));
+ const s=monthStats(m.getFullYear(),m.getMonth());
+ const first=(m.getDay()+6)%7,n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+ let cells=["Mé","Dë","Më","Do","Fr","Sa","So"].map(x=>`<span>${x}</span>`).join("")+"<div></div>".repeat(first);
+ for(let k=1;k<=n;k++){
+  const d=new Date(m.getFullYear(),m.getMonth(),k),key=iso(d),e=S.days[key],off=key>today;
+  const state=e?(e.dry?"dréchen":"gedronk"):"näischt agedroen";
+  cells+=`<button data-day="${key}" class="${e?(e.dry?"dry":"wet"):""} ${key===today?"today":""}" aria-label="${k}. ${MOUNT[m.getMonth()]}: ${state}" ${off?"disabled":""}>${k}</button>`;
+ }
+ return`<h1>Kalenner</h1><div class="card"><div class="row" style="align-items:center;margin-bottom:10px">
+ <button data-month="-1" aria-label="Mount virdrun" style="flex:0 0 48px">‹</button><h2 style="text-align:center;margin:0">${MOUNT[m.getMonth()]} ${m.getFullYear()}</h2><button data-month="1" aria-label="Nächste Mount" style="flex:0 0 48px">›</button></div>
+ <div class="cal">${cells}</div><p class="mute"><span class="key" style="background:var(--dry)"></span>dréchen &nbsp; <span class="key" style="background:var(--wet)"></span>gedronk<br> Tipp op en Dag, fir en anzedroen.</p></div>
+ <div class="card"><h2>Am ${MOUNT[m.getMonth()]}</h2><div class="stats">${statBox(s.dry,"dréchen Deeg")}${statBox(s.logged-s.dry,"Deeg gedronk")}${statBox(eur(s.money),"gespuert")}${statBox(s.best,"längst Serie")}</div></div>`;
+},
+rechner(){
+ return`<h1>Eenheete-Rechner</h1><div class="card"><p class="mute">Wéi vill ass an der Ronn? 1 Eenheet = 10 g reinen Alkohol.</p>
+ ${DRINKS.map(d=>`<div class="drink"><span>${d[2]} ${d[1]}<br><small class="mute">${d[4]} % · ${units(d[3],d[4]).toFixed(1)} Eenheeten</small></span><button data-calc="${d[0]}" data-n="-1" aria-label="manner ${d[1]}">−</button><output id="c-${d[0]}">${calc[d[0]]||0}</output><button data-calc="${d[0]}" data-n="1" aria-label="méi ${d[1]}">+</button></div>`).join("")}
+ <div class="stats">${statBox('<span id="cu">0</span>',"Eenheeten")}${statBox('<span id="ck">0</span>',"kcal")}</div></div>
+ <div class="card"><h2>Eegent Gedrénks</h2><div class="row"><label>Quantitéit (ml)<input id="ml" type="number" min="0" inputmode="numeric" value="500"></label><label>Alkohol (% vol)<input id="pct" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="5"></label></div><p id="own"></p></div>`;
+},
+joer(){
+ const y=year||(year=new Date().getFullYear());let dry=0,logged=0,money=0;
+ const rows=MOUNT.map((n,m)=>{const s=monthStats(y,m);dry+=s.dry;logged+=s.logged;money+=s.money;
+  return`<button class="mon" data-open="${y}-${m}"><span>${n}</span><span class="bar"><span style="width:${s.dry/s.len*100}%"></span></span><small>${s.logged?s.dry+" / "+s.len:"–"}</small></button>`}).join("");
+ return`<h1>Joer</h1><div class="card"><div class="row" style="align-items:center;margin-bottom:10px"><button data-year="-1" aria-label="Joer virdrun" style="flex:0 0 48px">‹</button><h2 style="text-align:center;margin:0">${y}</h2><button data-year="1" aria-label="Nächst Joer" style="flex:0 0 48px">›</button></div>${rows}<p class="mute">Dréchen Deeg pro Mount. Tipp op e Mount, fir de Kalenner opzemaachen.</p></div>
+ <div class="stats">${statBox(dry,"dréchen Deeg")}${statBox(logged,"Deeg agedroen")}${statBox(eur(money),"gespuert")}</div>`;
+},
+badges(){
+ const s=stats();
+ return`<h1>Badgen</h1><div class="card"><div class="badges">${BADGES.map(([i,t,f])=>{const on=f(s);return`<div class="badge ${on?"on":""}"><i>${i}</i>${t}<br><small>${on?"kritt":"nach net"}</small></div>`}).join("")}</div></div>
+ <h2>Deng Challenge</h2>${statGrid(diff(parse(S.start),new Date())<0?{...s,cur:0}:s)}<div class="card" style="margin-top:12px">Längst Serie: <b>${s.best}</b> Deeg · Agedroen: <b>${s.logged}</b> Deeg<p class="mute">Suen, Kalorien an Eenheete si geschat, op Basis vun denger normaler Woch.</p></div>`;
+},
+mei(){
+ return`<h1>Méi</h1>${accountCard()}<div class="card"><h2>Meng Challenge</h2>
+ <label>Ufank<input type="date" data-set="start" value="${S.start}"></label>
+ <label>Unzuel Deeg<input type="number" min="1" max="366" data-set="len" value="${S.len}"></label>
+ <label>Firwat maachen ech mat?<textarea rows="2" maxlength="500" data-set="why">${esc(S.why)}</textarea></label></div>
+ <div class="card"><h2>Meng normal Woch</h2><p class="mute">Wéi vill Glieser pro Woch, a wat kascht ee Glas?</p>
+ ${DRINKS.map(d=>`<div class="week"><b>${d[2]} ${d[1]}</b><label>Glieser pro Woch<input id="w-${d[0]}" type="number" min="0" inputmode="numeric" data-week="${d[0]}" value="${S.week[d[0]]}"></label><label>Präis pro Glas (€)<input id="p-${d[0]}" type="number" min="0" step="0.5" inputmode="decimal" data-price="${d[0]}" value="${S.price[d[0]]}"></label></div>`).join("")}</div>
+ <div class="card"><h2>Wichteg</h2><p>Wann s du all Dag vill drénks, oder wann s du zidders, schweess oder dech schlecht fills ouni Alkohol, <b>hal net eleng a vun haut op muer op</b>. Schwätz fir d'éischt mat engem Dokter: en Entzuch kann geféierlech sinn. Am Noutfall: <b>112</b>.</p></div>
+ <div class="card"><h2>Sécherung</h2><p class="mute">Zousätzlech zum Konto kanns du de Code kopéieren an als Sécherung halen. Importéiere féiert d'Donnéeë zesummen.</p>
+ <textarea id="backup" rows="3" aria-label="Sécherungscode" placeholder="Code hei apechen"></textarea>
+ <div class="row" style="margin-top:8px"><button id="export">Kopéieren</button><button id="import">Importéieren</button></div><p id="msg" role="status"></p>
+ <button id="reset">Alles läschen</button></div>`;
+}};
+
+const NAV=[
+ ["haut","Haut","M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"],
+ ["kal","Kalenner","M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M3 10h18M8 3v4M16 3v4"],
+ ["joer","Joer","M5 21v-7M12 21V4M19 21v-11"],
+ ["rechner","Rechner","M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M8 7h8M8 12h1M12 12h0M16 12h0M8 16h1M12 16h0M16 16h0"],
+ ["badges","Badgen","M12 3a6 6 0 1 0 0 12a6 6 0 0 0 0-12M9 14l-2 7l5-3l5 3l-2-7"],
+ ["mei","Méi","M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"]];
+const calc={};
+// ---- Konto a Synchronisatioun ----
+let cloud=null,user=null,syncMsg="",timerSync=null,dirty=false,authMsg="";
+function accountCard(){
+ if(user)return`<div class="card"><h2>Mäi Konto</h2><p>Ageloggt als <b>${esc(user.name)}</b></p><p class="mute" id="sync" role="status">${esc(syncMsg)}</p><button data-acc="signout">Ausloggen</button></div>`;
+ const off=cloud?"":"disabled";
+ const why=cloud?"Log dech an, da ginn deng Donnéeë gespäichert an tëscht Handy a Computer synchroniséiert.":!window.FIREBASE_CONFIG?"D'Aloggen ass nach net ageriicht. Deng Donnéeë bleiwen an dësem Browser.":"D'Aloggen ass grad net erreechbar. Kuck no denger Verbindung.";
+ return`<div class="card acc"><h2>Aloggen a späicheren</h2><p class="mute">${why}</p>
+ <button class="pri wide" data-acc="google" ${off}>Mat Google aloggen</button><div class="or">oder mat E-Mail</div>
+ <input type="email" id="acEmail" placeholder="E-Mail" autocomplete="email" aria-label="E-Mail" ${off}>
+ <input type="password" id="acPass" placeholder="Passwuert (6+ Zeechen)" autocomplete="current-password" aria-label="Passwuert" ${off}>
+ <div class="row"><button class="pri" data-acc="signin" ${off}>Aloggen</button><button data-acc="signup" ${off}>Konto uleeën</button></div>
+ <button class="link" data-acc="reset" ${off}>Passwuert vergiess?</button><p id="acmsg" role="alert">${esc(authMsg)}</p></div>`;
+}
+const AUTH={"auth/invalid-credential":"Falsch E-Mail oder falscht Passwuert.","auth/wrong-password":"Falsch E-Mail oder falscht Passwuert.","auth/user-not-found":"Kee Konto mat dëser E-Mail.",
+ "auth/email-already-in-use":"Fir dës E-Mail gëtt et schonn e Konto. Probéier „Aloggen“.","auth/weak-password":"D'Passwuert brauch op d'mannst 6 Zeechen.","auth/invalid-email":"Dës E-Mail-Adress stëmmt net.",
+ "auth/missing-password":"Gëff e Passwuert an.","auth/too-many-requests":"Ze vill Versich. Waart eng Minutt.","auth/network-request-failed":"Keng Verbindung.","auth/unauthorized-domain":"Dës Säit ass nach net a Firebase zougelooss.","auth/popup-closed-by-user":""};
+function status(t){syncMsg=t;if($("sync"))$("sync").textContent=t}
+function queueSync(){if(!user)return;dirty=true;status("Späicheren…");clearTimeout(timerSync);timerSync=setTimeout(sync,1200)}
+async function sync(){
+ clearTimeout(timerSync);const u=user;if(!u)return false;
+ try{
+  dirty=false;const before=JSON.stringify(S);
+  const merged=await cloud.sync(u.uid,remote=>{const m=remote?merge(S,clean(remote)):{...S};m.owner=u.uid;return m});
+  if(user!==u)return false;
+  S=merge(merged,S);store();status("Alles gespäichert ✓");
+  const a=document.activeElement;if(JSON.stringify(S)!==before&&!/INPUT|TEXTAREA/.test(a?.tagName))render();
+  return true;
+ }catch(e){dirty=true;status("Net gespäichert. Kuck no denger Verbindung.");return false}
+}
+async function onUser(u){
+ user=u;authMsg="";
+ if(!u){status("");render();return}
+ // Donnéeë vun engem anere Konto ni vermëschen
+ if(S.owner&&S.owner!==u.uid){S=defaults();store()}
+ const hasLocal=!S.owner&&Object.keys(S.days).length;
+ render();
+ if(hasLocal){
+  dlg.innerHTML=`<h2>Donnéeën iwwerhuelen?</h2><p>An dësem Browser sinn ${Object.keys(S.days).length} Deeg agedroen. Solle se bei däi Konto kommen?</p><div class="row"><button data-acc="drop">Nee, läschen</button><button class="pri" data-acc="keep">Jo, iwwerhuelen</button></div>`;
+  dlg.oncancel=e=>e.preventDefault();dlg.showModal();return;
+ }
+ sync();
+}
+async function account(act,b){
+ if(act==="keep"||act==="drop"){if(act==="drop")S=defaults();dlg.oncancel=null;dlg.close();store();render();sync();return}
+ if(!cloud)return;
+ const say=t=>{authMsg=t;if($("acmsg"))$("acmsg").textContent=t};
+ const email=$("acEmail")?.value.trim(),pass=$("acPass")?.value;say("");
+ try{
+  if(act==="google")await cloud.google();
+  else if(act==="signin")await cloud.signIn(email,pass);
+  else if(act==="signup")await cloud.signUp(email,pass);
+  else if(act==="reset"){if(!email)return say("Gëff fir d'éischt deng E-Mail an.");await cloud.reset(email);say("Mir hunn dir eng E-Mail geschéckt.")}
+  else if(act==="signout"){
+   if(!(await sync())&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Net gespäichert. Trotzdeem ausloggen?";return}
+   user=null;await cloud.signOut();S=defaults();store();render();
+  }
+ }catch(e){say(AUTH[e.code]??"Dat huet net geklappt. Probéier nach eng Kéier.")}
+}
+window.KloereKapp={ready(c){cloud=c;render()},onUser};
+addEventListener("online",()=>{if(dirty)sync()});
+document.addEventListener("visibilitychange",()=>{if(user&&!dlg.open&&(dirty||!document.hidden))sync()});
+function updCalc(){
+ if(!$("cu"))return;
+ let u=0,k=0;for(const d of DRINKS){const n=calc[d[0]]||0;u+=n*units(d[3],d[4]);k+=n*d[5];$("c-"+d[0]).textContent=n}
+ $("cu").textContent=u.toFixed(1);$("ck").textContent=k;
+ const ml=Math.max(0,+$("ml").value||0),p=Math.max(0,Math.min(100,+$("pct").value||0));
+ $("own").textContent="= "+units(ml,p).toFixed(1)+" Eenheeten ("+(units(ml,p)*10).toFixed(0)+" g Alkohol)";
+}
+function render(){
+ $("app").innerHTML=(saveOk?"":`<div class="card">⚠️ Dëse Browser späichert näischt. Benotz de Sécherungscode ënner „Méi“.</div>`)+VIEWS[view]();
+ $("nav").innerHTML=NAV.map(([v,t,p])=>`<button data-go="${v}" ${v===view?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${t}</button>`).join("");
+ updCalc();
+}
+
+const dlg=$("dlg");let draft=null,timer=null;
+function openDay(key,wet){
+ const e=S.days[key];
+ draft={key,dry:e?e.dry:!wet,mood:e?.mood||0,note:e?.note||"",drinks:{...e?.drinks}};
+ drawDay();dlg.showModal();
+}
+function drawDay(){
+ const d=draft;
+ dlg.innerHTML=`<h2>${long(parse(d.key))}</h2>
+ <div class="row"><button data-dry="1" class="${d.dry?"sel":""}" aria-pressed="${d.dry}">✅ Ouni Alkohol</button><button data-dry="0" class="${d.dry?"":"sel"}" aria-pressed="${!d.dry}">🟠 Gedronk</button></div>
+ ${d.dry?"":`<div style="margin-top:12px">${DRINKS.map(x=>`<div class="drink"><span>${x[2]} ${x[1]}</span><button data-add="${x[0]}" data-n="-1" aria-label="manner ${x[1]}">−</button><output>${d.drinks[x[0]]||0}</output><button data-add="${x[0]}" data-n="1" aria-label="méi ${x[1]}">+</button></div>`).join("")}
+ <p class="mute">${DRINKS.reduce((t,x)=>t+(d.drinks[x[0]]||0)*units(x[3],x[4]),0).toFixed(1)} Eenheeten</p></div>`}
+ <p>Wéi fills du dech?</p><div class="moods">${["😞","😕","😐","🙂","😄"].map((m,i)=>`<button data-mood="${i+1}" class="${d.mood===i+1?"sel":""}" aria-label="Stëmmung ${i+1} vu 5" aria-pressed="${d.mood===i+1}">${m}</button>`).join("")}</div>
+ <label style="margin-top:12px">Notiz<textarea id="note" rows="2" maxlength="500">${esc(d.note)}</textarea></label>
+ <div class="row"><button data-close>Ofbriechen</button>${S.days[d.key]?"<button data-del>Läschen</button>":""}<button class="pri" data-save>Späicheren</button></div>`;
+}
+function breathe(){
+ let t=0;
+ dlg.innerHTML=`<div style="text-align:center"><h2 id="bt" aria-live="polite"></h2><div class="orb" id="orb"></div><p class="mute" id="bs"></p><button data-close>Fäerdeg</button></div>`;
+ dlg.showModal();
+ const step=()=>{
+  if(t>=64){clearInterval(timer);$("bt").textContent="Gutt gemaach 👏";$("bs").textContent="Drénk elo e Glas Waasser.";return}
+  const inn=t%8<4;$("bt").textContent=inn?"Otem an…":"Otem aus…";
+  $("orb").style.transform=`scale(${inn?1.7:.8})`;$("bs").textContent=(64-t)+" Sekonnen";t+=4;
+ };
+ step();timer=setInterval(step,4000);
+}
+dlg.addEventListener("close",()=>{clearInterval(timer);draft=null});
+
+document.addEventListener("click",ev=>{
+ const b=ev.target.closest("button");if(!b||b.disabled)return;const a=b.dataset;
+ if(a.acc)account(a.acc,b);
+ else if(a.go){view=a.go;render();scrollTo(0,0)}
+ else if(a.quick){setDay(a.quick,{dry:true,mood:0,note:"",drinks:{}});save();render()}
+ else if(a.day)openDay(a.day,a.wet);
+ else if(a.year){year+=+a.year;render()}
+ else if(a.open){const[y,m]=a.open.split("-").map(Number);month=new Date(y,m,1);view="kal";render();scrollTo(0,0)}
+ else if(a.month){month=new Date(month.getFullYear(),month.getMonth()+ +a.month,1);render()}
+ else if(a.calc){calc[a.calc]=Math.max(0,(calc[a.calc]||0)+ +a.n);updCalc()}
+ else if(a.dry!==undefined){draft.dry=a.dry==="1";drawDay()}
+ else if(a.add){draft.drinks[a.add]=Math.max(0,(draft.drinks[a.add]||0)+ +a.n);drawDay()}
+ else if(a.mood){draft.mood=+a.mood;drawDay()}
+ else if("save"in a){const{key,...e}=draft;if(e.dry)e.drinks={};setDay(key,e);save();dlg.close();render()}
+ else if("del"in a){delDay(draft.key);save();dlg.close();render()}
+ else if("close"in a)dlg.close();
+ else if(b.id==="breathe")breathe();
+ else if(b.id==="export"){const t=$("backup");t.value=JSON.stringify(S);t.select();
+  const fail=()=>$("msg").textContent="Kopéier den Text am Feld mat der Hand.";
+  navigator.clipboard?navigator.clipboard.writeText(t.value).then(()=>$("msg").textContent="Kopéiert ✅",fail):fail()}
+ else if(b.id==="import"){try{const o=JSON.parse($("backup").value);if(!o.days)throw 0;const n=clean(o),now=Date.now();for(const e of Object.values(n.days))e.t=now;n.setT=now;n.owner="";S=merge(S,n);save();month=null;render();$("msg").textContent="Importéiert ✅"}catch(e){$("msg").textContent="Dëse Code ass net gülteg."}}
+ else if(b.id==="reset"){if(b.dataset.sure){const n=defaults();n.setT=Date.now();n.owner=S.owner;n.gone={...S.gone};for(const k of Object.keys(S.days))n.gone[k]=n.setT;S=n;save();month=null;render()}else{b.dataset.sure=1;b.textContent="Wierklech alles läschen? Nach eng Kéier tippen"}}
+});
+document.addEventListener("input",ev=>{
+ const t=ev.target,a=t.dataset;
+ if(t.id==="note"){draft.note=t.value;return}
+ if(t.id==="ml"||t.id==="pct"){updCalc();return}
+ if(a.set==="why")S.why=t.value;
+ else if(a.set==="start"){if(!t.value)return;S.start=t.value}
+ else if(a.set==="len"){if(!(+t.value>=1))return;S.len=Math.min(366,Math.round(+t.value))}
+ else if(a.week)S.week[a.week]=Math.max(0,+t.value||0);
+ else if(a.price)S.price[a.price]=Math.max(0,+t.value||0);
+ else return;
+ S.setT=Date.now();save();
+});
+
+window.claude?.hot?.snapshot(()=>({view,draft,calc}));
+function boot(d){
+ if(VIEWS[d?.view])view=d.view;Object.assign(calc,d?.calc);render();
+ if(d?.draft){draft=d.draft;drawDay();dlg.showModal()}
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script>
+<script type="module">
+// Konto (Firebase). Leeft nëmmen op engem Webserver mat enger Konfiguratioun an firebase-config.js.
+const cfg=window.FIREBASE_CONFIG;
+if(cfg&&location.protocol.startsWith("http")){
+ try{
+  const base="https://www.gstatic.com/firebasejs/10.12.2/";
+  const[{initializeApp},A,F]=await Promise.all(["app","auth","firestore"].map(n=>import(base+"firebase-"+n+".js")));
+  const app=initializeApp(cfg),auth=A.getAuth(app),db=F.getFirestore(app);
+  window.KloereKapp.ready({
+   google:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()),
+   signIn:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),
+   signUp:(e,p)=>A.createUserWithEmailAndPassword(auth,e,p),
+   reset:e=>A.sendPasswordResetEmail(auth,e),
+   signOut:()=>A.signOut(auth),
+   // liesen, zesummeféieren a schreiwen an enger Transaktioun
+   sync:(uid,fn)=>F.runTransaction(db,async t=>{const ref=F.doc(db,"kapp",uid),snap=await t.get(ref),data=fn(snap.exists()?snap.data().data:null);t.set(ref,{data,updatedAt:F.serverTimestamp()});return data}),
+  });
+  A.onAuthStateChanged(auth,u=>window.KloereKapp.onUser(u?{uid:u.uid,name:u.displayName||u.email||"Du"}:null));
+ }catch(e){console.warn("Aloggen net verfügbar",e)}
+}
+</script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:"&&!window.claude)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>
