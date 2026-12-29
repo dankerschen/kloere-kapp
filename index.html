@@ -152,7 +152,7 @@ const TIPPS=[
 "Gëff dengem alkoholfräie Gedrénks e schéint Glas, Äis an eng Zitrounescheif.",
 "Déi éischt Woch ass bal eriwwer. Wéi schléifs du?",
 "E Spazéiergang vun 20 Minutten mécht de Kapp fräi.",
-"„Nee merci, ech maachen den dréche Januar.“ Méi muss een net erklären.",
+"„Nee merci, ech maachen e Januar ouni Alkohol.“ Méi muss een net erklären.",
 "Kuck, wat s du schonn u Suen gespuert hues. Wat géifs du dir domat leeschten?",
 "Huel eng Fläsch Waasser mat, wou s de och gees.",
 "Probéier haut e Mocktail: Ingwer, Limett, Mënz a Sprudel.",
@@ -173,11 +173,11 @@ const TIPPS=[
 "Alkoholfräi Deeg all Woch ze halen, ass e gutt Zil fir duerno.",
 "Wéi ee Gedrénks ouni Alkohol war bis elo däi Favorit?",
 "Bal um Zil. Wat war méi einfach, wéi s de geduecht hues?",
-"Plang, wéi s du deen dréche Januar feiers.",
+"Plang, wéi s du däi Januar ouni Alkohol feiers.",
 "Leschten Dag. Bravo! Huel dir Zäit, fir zréckzekucken."];
 const BADGES=[
  ["🌱","Éischten Dag",s=>s.dry>=1],["🔥","3 Deeg no-enaner",s=>s.best>=3],["⭐","Eng Woch no-enaner",s=>s.best>=7],
- ["🌗","Halschent gepackt",s=>s.dry>=Math.ceil(s.len/2)],["🏔️","21 dréchen Deeg",s=>s.dry>=21],["🏆","Ganze Mount",s=>s.dry>=s.len],
+ ["🌗","Halschent gepackt",s=>s.dry>=Math.ceil(s.len/2)],["🏔️","21 Deeg ouni Alkohol",s=>s.dry>=21],["🏆","Ganze Mount",s=>s.dry>=s.len],
  ["🎉","Éischte Weekend",s=>s.weekend],["💶","100 € gespuert",s=>s.money>=100],["✍️","10 Notizen",s=>s.notes>=10]];
 
 const $=id=>document.getElementById(id);
@@ -260,8 +260,8 @@ haut(){
  const from=run?start:new Date(now.getFullYear(),now.getMonth(),1);
  const trail=s.len>62?"":Array.from({length:s.len},(_,n)=>{const k=iso(add(from,n));return`<i class="${dayClass(k)}${k===key?" now":""}"></i>`}).join("");
  return`<header class="hero" data-fog="${(.92*(1-Math.min(1,s.dry/s.len))).toFixed(3)}"><img src="img/dall.webp" alt="" width="900" height="956"><span class="mist"></span><h1>Kloere Kapp</h1></header>
- <div class="count"><div class="big">${s.dry}</div><div><b>vun ${s.len} dréchen Deeg</b><div class="mute">${period}</div></div>${trail?`<div class="trail" aria-hidden="true">${trail}</div>`:""}${s.dry<s.len?`<p class="mute lift">Mat all dréchenem Dag verzitt sech den Niwwel e bëssen.</p>`:""}</div>${S.why?`<p class="why">„${esc(S.why)}“</p>`:""}
- <div class="card checkin"><h2>${long(now)}</h2>${run?`<div class="daynum">Dag ${i+1} vun ${S.len}</div>`:""}${e?`<p>${e.dry?"✅ Haut ass e dréchenen Dag. Flott!":"🟠 Haut mat Alkohol agedroen."}</p><button data-day="${key}">Änneren</button>`:
+ <div class="count"><div class="big">${s.dry}</div><div><b>vun ${s.len} Deeg ouni Alkohol</b><div class="mute">${period}</div></div>${trail?`<div class="trail" aria-hidden="true">${trail}</div>`:""}${s.dry<s.len?`<p class="mute lift">Mat all Dag ouni Alkohol verzitt sech den Niwwel e bëssen.</p>`:""}</div>${S.why?`<p class="why">„${esc(S.why)}“</p>`:""}
+ <div class="card checkin"><h2>${long(now)}</h2>${run?`<div class="daynum">Dag ${i+1} vun ${S.len}</div>`:""}${e?`<p>${e.dry?"✅ Haut ass en Dag ouni Alkohol. Flott!":"🟠 Haut mat Alkohol agedroen."}</p><button data-day="${key}">Änneren</button>`:
   `<p>Wéi war däin Dag?</p><div class="row"><button class="pri" data-quick="${key}">Ouni Alkohol</button><button data-day="${key}" data-wet="1">Mat Alkohol</button></div>`}</div>
  ${missed?`<div class="card"><p>Gëschter ass nach net agedroen.</p><button data-day="${y}">Gëschter androen</button></div>`:""}
  ${i<0?`<div class="card"><h2>Nach ${-i} ${-i===1?"Dag":"Deeg"} bis d'Challenge</h2><p>Den ${start.getDate()}. ${MOUNT[start.getMonth()]} ${start.getFullYear()} geet et lass.</p><button data-go="mei">Astellen</button></div>`:""}
@@ -278,13 +278,13 @@ kal(){
  let cells=["Mé","Dë","Më","Do","Fr","Sa","So"].map(x=>`<span>${x}</span>`).join("")+"<div></div>".repeat(first);
  for(let k=1;k<=n;k++){
   const d=new Date(m.getFullYear(),m.getMonth(),k),key=iso(d),e=S.days[key],off=key>today;
-  const state=e?(e.dry?"dréchen":"mat Alkohol"):"näischt agedroen";
+  const state=e?(e.dry?"ouni Alkohol":"mat Alkohol"):"näischt agedroen";
   cells+=`<button data-day="${key}" class="${e?(e.dry?"dry":"wet"):""} ${key===today?"today":""}" aria-label="${k}. ${MOUNT[m.getMonth()]}: ${state}" ${off?"disabled":""}>${k}</button>`;
  }
  return`<h1>Kalenner</h1><div class="card"><div class="row nav-row">
  <button class="step" data-month="-1" aria-label="Mount virdrun">‹</button><h2>${MOUNT[m.getMonth()]} ${m.getFullYear()}</h2><button class="step" data-month="1" aria-label="Nächste Mount">›</button></div>
- <div class="cal">${cells}</div><p class="mute"><span class="key"></span>dréchen &nbsp; <span class="key wet"></span>mat Alkohol<br> Tipp op en Dag, fir en anzedroen.</p></div>
- <div class="card"><h2>Am ${MOUNT[m.getMonth()]}</h2><div class="stats">${statBox(s.dry,"dréchen Deeg")}${statBox(s.logged-s.dry,"Deeg mat Alkohol")}${statBox(eur(s.money),"gespuert")}${statBox(s.best,"längst Serie")}</div></div>`;
+ <div class="cal">${cells}</div><p class="mute"><span class="key"></span>ouni Alkohol &nbsp; <span class="key wet"></span>mat Alkohol<br> Tipp op en Dag, fir en anzedroen.</p></div>
+ <div class="card"><h2>Am ${MOUNT[m.getMonth()]}</h2><div class="stats">${statBox(s.dry,"Deeg ouni Alkohol")}${statBox(s.logged-s.dry,"Deeg mat Alkohol")}${statBox(eur(s.money),"gespuert")}${statBox(s.best,"längst Serie")}</div></div>`;
 },
 rechner(){
  return`<h1>Eenheete-Rechner</h1><div class="card"><p class="mute">Wéi vill ass an der Ronn? 1 Eenheet = 10 g reinen Alkohol.</p>
@@ -301,8 +301,8 @@ joer(){
  const y=year||(year=new Date().getFullYear());let dry=0,logged=0,money=0;
  const rows=MOUNT.map((n,m)=>{const s=monthStats(y,m);dry+=s.dry;logged+=s.logged;money+=s.money;
   return`<button class="mon" data-open="${y}-${m}"><span>${n}</span><span class="strip" aria-hidden="true">${Array.from({length:s.len},(_,k)=>`<i class="${dayClass(iso(new Date(y,m,k+1)))}"></i>`).join("")}</span><small>${s.logged?s.dry+" / "+s.len:"–"}</small></button>`}).join("");
- return`<h1>Joer</h1><div class="card"><div class="row nav-row"><button class="step" data-year="-1" aria-label="Joer virdrun">‹</button><h2>${y}</h2><button class="step" data-year="1" aria-label="Nächst Joer">›</button></div>${rows}<p class="mute">Dréchen Deeg pro Mount. Tipp op e Mount, fir de Kalenner opzemaachen.</p></div>
- <div class="stats">${statBox(dry,"dréchen Deeg")}${statBox(logged,"Deeg agedroen")}${statBox(eur(money),"gespuert")}</div>`;
+ return`<h1>Joer</h1><div class="card"><div class="row nav-row"><button class="step" data-year="-1" aria-label="Joer virdrun">‹</button><h2>${y}</h2><button class="step" data-year="1" aria-label="Nächst Joer">›</button></div>${rows}<p class="mute">Deeg ouni Alkohol pro Mount. Tipp op e Mount, fir de Kalenner opzemaachen.</p></div>
+ <div class="stats">${statBox(dry,"Deeg ouni Alkohol")}${statBox(logged,"Deeg agedroen")}${statBox(eur(money),"gespuert")}</div>`;
 },
 badges(){
  const s=stats();
