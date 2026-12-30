@@ -429,6 +429,23 @@ async function sync(){
   return true;
  }catch(e){dirty=true;status("Net gespäichert. Kuck no denger Verbindung.");return false}
 }
+const dayCount=()=>{const n=Object.keys(S.days).length;return`${n} ${n===1?"Dag":"Deeg"}`};
+function askLocal(){
+ dlg.innerHTML=`<h2>Donnéeën iwwerhuelen?</h2><p>An dësem Browser ${Object.keys(S.days).length===1?"ass":"sinn"} ${dayCount()} agedroen. ${Object.keys(S.days).length===1?"Soll en":"Solle se"} bei däi Konto kommen?</p><div class="row"><button class="pri" data-acc="keep" autofocus>Jo, iwwerhuelen</button><button data-acc="drop">Nee, läschen</button></div>`;
+}
+function askDrop(){
+ dlg.innerHTML=`<h2>Wierklech läschen?</h2><p>${dayCount()} aus dësem Browser ${Object.keys(S.days).length===1?"gëtt":"gi"} geläscht. Wat schonn am Konto ass, bleift.</p><div class="row"><button class="pri" data-acc="back">Zeréck</button><button data-acc="confirmdrop">Jo, läschen</button></div>`;
+ dlg.querySelector(".pri").focus();
+}
+function askReset(){
+ dlg.innerHTML=`<h2>Alles läschen?</h2><p>${dayCount()}, däi Grond an deng Astellunge gi geläscht. Dat kann een net réckgängeg maachen.</p>${S.owner?"<p><b>Dat gëllt och fir däi Konto an all deng Apparater.</b></p>":""}<div class="row"><button class="pri" data-close autofocus>Ofbriechen</button><button data-wipe="yes">Jo, alles läschen</button></div><button class="link" data-wipe="copy">Fir d'éischt eng Sécherung kopéieren</button><p id="wmsg" role="status"></p>`;
+ dlg.showModal();
+}
+function wipe(how){
+ if(how==="copy"){const t=JSON.stringify(S),fail=()=>{$("wmsg").textContent="Kopéieren huet net geklappt. Maach zou a benotz Sécherung."};
+  navigator.clipboard?navigator.clipboard.writeText(t).then(()=>{$("wmsg").textContent="Sécherung kopéiert. Späicher se an enger Notiz."},fail):fail();return}
+ const n=defaults();n.setT=Date.now();n.owner=S.owner;n.gone={...S.gone};for(const k of Object.keys(S.days))n.gone[k]=n.setT;S=n;forgetBody();save();month=null;dlg.close();render();$("msg").textContent="Alles geläscht";
+}
 async function onUser(u){
  user=u;authMsg="";
  if(!u){status("");render();return}
@@ -437,13 +454,15 @@ async function onUser(u){
  const hasLocal=!S.owner&&Object.keys(S.days).length;
  render();
  if(hasLocal){
-  dlg.innerHTML=`<h2>Donnéeën iwwerhuelen?</h2><p>An dësem Browser sinn ${Object.keys(S.days).length} Deeg agedroen. Solle se bei däi Konto kommen?</p><div class="row"><button data-acc="drop">Nee, läschen</button><button class="pri" data-acc="keep">Jo, iwwerhuelen</button></div>`;
+  askLocal();
   dlg.oncancel=e=>e.preventDefault();dlg.showModal();return;
  }
  sync();
 }
 async function account(act,b){
- if(act==="keep"||act==="drop"){if(act==="drop")S=defaults();dlg.oncancel=null;dlg.close();store();render();sync();return}
+ if(act==="drop"){askDrop();return}
+ if(act==="back"){askLocal();dlg.querySelector(".pri").focus();return}
+ if(act==="keep"||act==="confirmdrop"){if(act==="confirmdrop")S=defaults();dlg.oncancel=null;dlg.close();store();render();sync();return}
  if(!cloud)return;
  const say=t=>{authMsg=t;if($("acmsg"))$("acmsg").textContent=t};
  const email=$("acEmail")?.value.trim(),pass=$("acPass")?.value;say("");
@@ -529,7 +548,8 @@ document.addEventListener("click",ev=>{
   const fail=()=>$("msg").textContent="Kopéier den Text am Feld mat der Hand.";
   navigator.clipboard?navigator.clipboard.writeText(t.value).then(()=>$("msg").textContent="Kopéiert",fail):fail()}
  else if(b.id==="import"){try{const o=JSON.parse($("backup").value);if(!o.days)throw 0;const n=clean(o),now=Date.now();for(const e of Object.values(n.days))e.t=now;n.setT=now;n.owner="";S=merge(S,n);save();month=null;render();$("msg").textContent="Importéiert"}catch(e){$("msg").textContent="Dëse Code ass net gülteg."}}
- else if(b.id==="reset"){if(b.dataset.sure){const n=defaults();n.setT=Date.now();n.owner=S.owner;n.gone={...S.gone};for(const k of Object.keys(S.days))n.gone[k]=n.setT;S=n;forgetBody();save();month=null;render()}else{b.dataset.sure=1;b.textContent="Wierklech alles läschen? Nach eng Kéier tippen"}}
+ else if(b.id==="reset")askReset();
+ else if(a.wipe)wipe(a.wipe);
 });
 document.addEventListener("input",ev=>{
  const t=ev.target,a=t.dataset;
