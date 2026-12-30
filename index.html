@@ -180,7 +180,7 @@ const TIPPS=[
 "Leschten Dag. Bravo! Huel dir Zäit, fir zréckzekucken."];
 const BADGES=[
  ["🌱","Éischten Dag",s=>s.dry>=1],["🔥","3 Deeg no-enaner",s=>s.best>=3],["⭐","Eng Woch no-enaner",s=>s.best>=7],
- ["🌗","Halschent gepackt",s=>s.dry>=Math.ceil(s.len/2)],["🏔️","21 Deeg ouni Alkohol",s=>s.dry>=21],["🏆","Ganze Mount",s=>s.dry>=s.len],
+ ["🌗","Hallwe Mount",s=>s.half],["🏔️","21 Deeg ouni Alkohol",s=>s.dry>=21],["🏆","Ganze Mount",s=>s.full],
  ["🎉","Éischte Weekend",s=>s.weekend],["💶","100 € gespuert",s=>s.money>=100],["✍️","10 Notizen",s=>s.notes>=10]];
 
 const $=id=>document.getElementById(id);
@@ -249,6 +249,23 @@ function stats(start=parse(S.start),len=S.len){
 }
 
 const monthStats=(y,m)=>stats(new Date(y,m,1),new Date(y,m+1,0).getDate());
+// Badgen zielen all agedroenen Dag, net nëmmen d'Challenge
+function allStats(){
+ const s={dry:0,best:0,weekend:false,notes:0,half:false,full:false},months={};
+ let run=0,prev="";
+ for(const k of Object.keys(S.days).sort()){
+  const e=S.days[k],d=parse(k);
+  if(e.note)s.notes++;
+  if(!e.dry)continue;
+  s.dry++;run=prev===iso(add(d,-1))?run+1:1;prev=k;s.best=Math.max(s.best,run);
+  if(d.getDay()===0&&S.days[iso(add(d,-1))]?.dry)s.weekend=true;
+  const m=k.slice(0,7),n=months[m]=(months[m]||0)+1;
+  if(n>=15)s.half=true;
+  if(n===new Date(d.getFullYear(),d.getMonth()+1,0).getDate())s.full=true;
+ }
+ s.money=s.dry*weekSum(x=>S.price[x[0]])/7;
+ return s;
+}
 let view="haut", month=null, year=null;
 const dayClass=k=>{const e=S.days[k];return e?(e.dry?"dry":"wet"):""};
 const statBox=(v,t)=>`<div class="stat"><b>${v}</b>${t}</div>`;
@@ -314,8 +331,8 @@ rechner(){
  <div class="card"><h2>Eegent Gedrénks</h2><div class="row"><label>Quantitéit (ml)<input id="ml" type="number" min="0" inputmode="numeric" value="500"></label><label>Alkohol (% vol)<input id="pct" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="5"></label></div><p id="own"></p></div>`;
 },
 badges(){
- const s=stats();
- return`<h1>Badgen</h1><div class="card"><div class="badges">${BADGES.map(([i,t,f])=>{const on=f(s);return`<div class="badge ${on?"on":""}"><i>${i}</i>${t}<br><small>${on?"kritt":"nach net"}</small></div>`}).join("")}</div></div>
+ const s=stats(),all=allStats();
+ return`<h1>Badgen</h1><div class="card"><div class="badges">${BADGES.map(([i,t,f])=>{const on=f(all);return`<div class="badge ${on?"on":""}"><i>${i}</i>${t}<br><small>${on?"kritt":"nach net"}</small></div>`}).join("")}</div><p class="mute">Badgen zielen all deng Deeg, net nëmmen déi vun der Challenge.</p></div>
  <h2>Deng Challenge</h2>${statGrid(diff(parse(S.start),new Date())<0?{...s,cur:0}:s)}<div class="card" style="margin-top:12px">Längst Serie: <b>${s.best}</b> Deeg · Agedroen: <b>${s.logged}</b> Deeg<p class="mute">Suen, Kalorien an Eenheete si geschat, op Basis vun denger normaler Woch.</p></div>`;
 },
 mei(){
