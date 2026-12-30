@@ -558,5 +558,17 @@ if(cfg&&location.protocol.startsWith("http")){
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"&&!window.claude)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script>
+// Eng installéiert App gëtt dacks just erëm opgeweckt: kuck dann, ob et eng nei Versioun gëtt
+if(location.protocol==="https:"&&!window.claude){
+ const page=()=>fetch("index.html",{cache:"no-cache"}).then(r=>r.ok?r.text():null).catch(()=>null);
+ const first=page();
+ document.addEventListener("visibilitychange",async()=>{
+  if(document.hidden)return;
+  const[a,b]=await Promise.all([first,page()]);
+  if(a&&b&&a!==b&&!document.querySelector("dialog[open]")&&!document.activeElement?.matches("input,textarea,select"))location.reload();
+ });
+}
+</script>
 </body>
 </html>
