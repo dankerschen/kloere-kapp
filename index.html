@@ -25,6 +25,11 @@ h2{font:700 1.35rem/1.2 var(--display);margin:0 0 8px;text-wrap:balance}
 p{margin:6px 0 12px}
 h1,h2,p,.stat,.badge{overflow-wrap:anywhere}
 .mute{color:var(--mute);font-size:.95rem}
+::placeholder{color:var(--mute);opacity:1}
+.nw{white-space:nowrap}
+.checkin .key:not(.wet){background:var(--feature-ink)}
+.row.stack>label{flex-basis:150px}
+@media(max-width:359px){.cal{gap:2px;margin:0 -18px}}
 ul{padding-left:20px;margin:6px 0}
 
 button{font:700 1rem var(--body);border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:11px 16px;min-height:44px;cursor:pointer}
@@ -213,6 +218,19 @@ const BADGES=[
   ["weekend","Éischte Weekend","Samschdeg a Sonndeg",s=>s.weekends>=1],["weekends10","10 Weekender","Samschdeg a Sonndeg",s=>s.weekends>=10],["notes","10 Notizen","",s=>s.notes>=10],
   ["money","100 € gespuert","",s=>s.money>=100],["money500","500 € gespuert","",s=>s.money>=500],["money1000","1000 € gespuert","",s=>s.money>=1000]]]];
 
+// wéi wäit: [wat gezielt gëtt, Zil]
+const GOAL={three:["best",3],week:["best",7],row14:["best",14],row30:["best",30],row60:["best",60],row100:["best",100],
+ days21:["dry",21],d50:["dry",50],d100:["dry",100],d200:["dry",200],d365:["dry",365],months3:["full",3],
+ spring:["season",30,0],summer:["season",30,1],autumn:["season",30,2],winter:["season",30,3],
+ weekends10:["weekends",10],notes:["notes",10],money:["money",100],money500:["money",500],money1000:["money",1000]};
+const progress=(id,all)=>{const g=GOAL[id];if(!g)return"";const v=g[0]==="season"?all.season[g[2]]:all[g[0]];return`${Math.floor(v)} / ${g[1]}`};
+const earned=()=>{const all=allStats();return BADGES.flatMap(g=>g[1]).filter(([id,,,f])=>f(all)||S.won[id])};
+// Nom Androen: soen, wann e Badge dobäikomm ass
+function celebrate(change){
+ const had=new Set(earned().map(b=>b[0]));change();
+ const neu=earned().filter(b=>!had.has(b[0])).map(b=>b[1].replace(/&shy;/g,""));
+ if(neu.length)toast(`${neu.length===1?"Neie Badge":"Nei Badgen"}: ${neu.join(", ")}`,null,6000);
+}
 const ico=n=>`<img class="ico" src="img/ico/${n}.webp" alt="" width="192" height="192">`;
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
@@ -222,6 +240,7 @@ const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const diff=(a,b)=>Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);
 const long=d=>DEEG[d.getDay()]+", "+d.getDate()+". "+MOUNT[d.getMonth()];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const dec=n=>n.toLocaleString("de-LU",{minimumFractionDigits:1,maximumFractionDigits:1});
 const eur=n=>n.toLocaleString("de-LU",{maximumFractionDigits:0})+" €";
 
 function defaults(){
@@ -369,20 +388,21 @@ kal(){
 },
 rechner(){
  return`<h1>Eenheete-Rechner</h1><div class="card"><p class="mute">Wéi vill ass an der Ronn? 1 Eenheet = 10 g reinen Alkohol.</p>
- ${DRINKS.map(d=>`<div class="drink"><span class="named">${ico(d[2])}<span>${d[1]}<br><small class="mute">${d[4]} % · ${units(d[3],d[4]).toFixed(1)} Eenheeten</small></span></span><button data-calc="${d[0]}" data-n="-1" aria-label="manner ${d[1]}">−</button><output id="c-${d[0]}">${calc[d[0]]||0}</output><button data-calc="${d[0]}" data-n="1" aria-label="méi ${d[1]}">+</button></div>`).join("")}
+ ${DRINKS.map(d=>`<div class="drink"><span class="named">${ico(d[2])}<span>${d[1]}<br><small class="mute">${d[4].toLocaleString("de-LU")} % · ${dec(units(d[3],d[4]))} Eenheeten</small></span></span><button data-calc="${d[0]}" data-n="-1" aria-label="manner ${d[1]}">−</button><output id="c-${d[0]}">${calc[d[0]]||0}</output><button data-calc="${d[0]}" data-n="1" aria-label="méi ${d[1]}">+</button></div>`).join("")}
+ <p class="mute" id="mine"></p><button class="link" data-clear>Eidel maachen</button>
  <div class="stats">${statBox('<span id="cu">0</span>',"Eenheeten")}${statBox('<span id="ck">0</span>',"kcal")}</div></div>
  <div class="card"><h2>Wéi vill Promille?</h2><p class="mute">Grov Schätzung fir d'Glieser uewen. Gewiicht a Geschlecht bleiwen nëmmen an dësem Browser.</p>
- <div class="row"><label>Gewiicht (kg)<input id="kg" type="number" min="30" max="250" inputmode="decimal" value="${esc(body.kg)}"></label><label>Geschlecht<select id="sex">${[["","Léiwer net soen"],["f","Fra"],["m","Mann"]].map(([v,n])=>`<option value="${v}" ${body.sex===v?"selected":""}>${n}</option>`).join("")}</select></label></div>
+ <div class="row stack"><label>Gewiicht (kg)<input id="kg" type="number" min="30" max="250" inputmode="decimal" value="${esc(body.kg)}"></label><label>Geschlecht<select id="sex">${[["","Léiwer net soen"],["f","Fra"],["m","Mann"]].map(([v,n])=>`<option value="${v}" ${body.sex===v?"selected":""}>${n}</option>`).join("")}</select></label></div>
  <label>Virun wéi ville Stonnen hues du ugefaangen ze drénken?<input id="hrs" type="number" min="0" max="72" step="0.5" inputmode="decimal" value="${esc(hours)}"></label>
  <p id="bac" role="status"></p>
  <div class="warn"><b>Ni fir ze decidéieren, ob s du fuere kanns.</b> Déi richteg Wäerter kënnen däitlech anescht sinn (Iessen, Gesondheet, Medikamenter). Wann s du gedronk hues, fuer net.</div></div>
- <div class="card"><h2>Eegent Gedrénks</h2><div class="row"><label>Quantitéit (ml)<input id="ml" type="number" min="0" inputmode="numeric" value="500"></label><label>Alkohol (% vol)<input id="pct" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="5"></label></div><p id="own"></p></div>`;
+ <div class="card"><h2>Eegent Gedrénks</h2><div class="row"><label>Quantitéit (ml)<input id="ml" type="number" min="0" inputmode="numeric" value="500"></label><label>Alkohol (% vol)<input id="pct" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="5"></label></div><p id="own"></p><button data-mine>Uewen derbäirechnen</button></div>`;
 },
 badges(){
  const s=stats(),all=allStats();let got=0,total=0;
- const groups=BADGES.map(([g,list])=>`<div class="card"><h2>${g}</h2><div class="badges">${list.map(([i,t,h,f])=>{const on=f(all)||!!S.won[i];total++;if(on)got++;return`<div class="badge ${on?"on":""}"><i>${ico(i)}</i>${t}<br><small>${on?"kritt":h||"nach net"}</small></div>`}).join("")}</div></div>`).join("");
+ const groups=BADGES.map(([g,list])=>`<div class="card"><h2>${g}</h2><div class="badges">${list.map(([i,t,h,f])=>{const on=f(all)||!!S.won[i];total++;if(on)got++;return`<div class="badge ${on?"on":""}"><i>${ico(i)}</i>${t.replace("no-enaner",'<span class="nw">no-enaner</span>')}<br><small>${on?"kritt":[h,progress(i,all)].filter(Boolean).join(" · ")||"nach net"}</small></div>`}).join("")}</div></div>`).join("");
  return`<h1>Badgen</h1><p class="mute">${got} vun ${total} kritt. Badgen zielen all deng Deeg, net nëmmen déi vun der Challenge.</p>${groups}
- <h2>Deng Challenge</h2>${statGrid(diff(parse(S.start),new Date())<0?{...s,cur:0}:s)}<div class="card" style="margin-top:12px">Längst Serie: <b>${s.best}</b> Deeg · Agedroen: <b>${s.logged}</b> Deeg<p class="mute">Suen, Kalorien an Eenheete si geschat, op Basis vun denger normaler Woch.</p></div>`;
+ <h2>Deng Challenge</h2>${diff(parse(S.start),new Date())<0?`<p class="mute">Nach net ugefaangen. Et geet den ${parse(S.start).getDate()}. ${MOUNT[parse(S.start).getMonth()]} lass.</p>`:`<div class="stats">${statBox(s.dry,"Deeg ouni Alkohol")}${statBox(s.best,"längst Serie")}${statBox(s.logged,"Deeg agedroen")}${statBox(eur(s.money),"gespuert")}${statBox(Math.round(s.kcal).toLocaleString("de-LU"),"kcal manner")}${statBox(Math.round(s.units),"Eenheete manner")}</div><p class="mute">Suen, Kalorien an Eenheete si geschat, op Basis vun denger normaler Woch.</p>`}`;
 },
 mei(){
  return`<h1>Méi</h1>${accountCard()}<div class="card"><h2>Meng Challenge</h2>
@@ -513,10 +533,13 @@ document.addEventListener("visibilitychange",()=>{if(user&&!dlg.open&&(dirty||!d
 function updCalc(){
  if(!$("cu"))return;
  let u=0,k=0;for(const d of DRINKS){const n=calc[d[0]]||0;u+=n*units(d[3],d[4]);k+=n*d[5];$("c-"+d[0]).textContent=n}
- $("cu").textContent=u.toFixed(1);$("ck").textContent=k;
+ // eegent Gedrénks: nëmmen den Alkohol ass bekannt (7 kcal pro Gramm)
+ const mine=calc.mine||0;u+=mine;k+=Math.round(mine*70);
+ $("mine").textContent=mine?`Mat eegene Gedrénks: ${dec(mine)} Eenheeten.`:"";
+ $("cu").textContent=dec(u);$("ck").textContent=k;
  updBac(u*10);
  const ml=Math.max(0,+$("ml").value||0),p=Math.max(0,Math.min(100,+$("pct").value||0));
- $("own").textContent="= "+units(ml,p).toFixed(1)+" Eenheeten ("+(units(ml,p)*10).toFixed(0)+" g Alkohol)";
+ $("own").textContent="= "+dec(units(ml,p))+" Eenheeten ("+(units(ml,p)*10).toFixed(0)+" g Alkohol)";
 }
 let lastFog=1;
 const sig=el=>el.id?"#"+el.id:el.tagName+JSON.stringify(el.dataset);
@@ -535,10 +558,10 @@ function paint(){
 }
 
 const dlg=$("dlg");let draft=null,timer=null,toastTimer=null,undo=null;const drafts={};
-function toast(text,back){
+function toast(text,back,ms){
  clearTimeout(toastTimer);undo=back||null;
  $("toast").innerHTML=esc(text)+(back?'<button data-undo>Zeréckhuelen</button>':"");
- toastTimer=setTimeout(()=>$("toast").textContent="",back?8000:2500);
+ toastTimer=setTimeout(()=>$("toast").textContent="",ms||(back?8000:2500));
 }
 const label=()=>{const h=dlg.querySelector("h2");if(h){h.id=h.id||"dt";dlg.setAttribute("aria-labelledby",h.id)}};
 // Zeréck um Handy mécht fir d'éischt d'Fënster zou
@@ -548,7 +571,7 @@ addEventListener("popstate",()=>{
  if(dlg.open&&!dlg.oncancel)shut();
  const v=history.state?.view;if(v!==view&&VIEWS[v]){view=v;render();scrollTo(0,0)}
 });
-const entryOf=(key,wet)=>{const e=S.days[key];return{key,dry:e?e.dry:!wet,mood:e?.mood||0,note:e?.note||"",drinks:{...e?.drinks}}};
+const entryOf=(key,wet)=>{const e=S.days[key];return{key,dry:e?e.dry:wet?false:null,mood:e?.mood||0,note:e?.note||"",drinks:{...e?.drinks}}};
 function openDay(key,wet){
  draft=drafts[key]||entryOf(key,wet);
  drawDay();openDlg();
@@ -558,29 +581,31 @@ function paintDay(){
  const d=draft;
  dlg.innerHTML=`<h2>${long(parse(d.key))}</h2>
  ${drafts[d.key]?`<p class="mute">Net gespäichert Ännerunge vu virdrun. <button class="link" data-discard>Verwerfen</button></p>`:""}
- <div class="row"><button data-dry="1" class="${d.dry?"sel":""}" aria-pressed="${d.dry}"><i class="key" aria-hidden="true"></i>Ouni Alkohol</button><button data-dry="0" class="${d.dry?"":"sel"}" aria-pressed="${!d.dry}"><i class="key wet" aria-hidden="true"></i>Mat Alkohol</button></div>
- ${d.dry?"":`<div style="margin-top:12px">${DRINKS.map(x=>`<div class="drink"><span class="named">${ico(x[2])}${x[1]}</span><button data-add="${x[0]}" data-n="-1" aria-label="manner ${x[1]}">−</button><output>${d.drinks[x[0]]||0}</output><button data-add="${x[0]}" data-n="1" aria-label="méi ${x[1]}">+</button></div>`).join("")}
- <p class="mute">${DRINKS.reduce((t,x)=>t+(d.drinks[x[0]]||0)*units(x[3],x[4]),0).toFixed(1)} Eenheeten</p></div>`}
+ <div class="row"><button data-dry="1" class="${d.dry===true?"sel":""}" aria-pressed="${d.dry===true}"><i class="key" aria-hidden="true"></i>Ouni Alkohol</button><button data-dry="0" class="${d.dry===false?"sel":""}" aria-pressed="${d.dry===false}"><i class="key wet" aria-hidden="true"></i>Mat Alkohol</button></div>
+ ${d.dry===null?`<p class="mute">Wiel fir d'éischt: ouni oder mat Alkohol.</p>`:""}
+ ${d.dry!==false?"":`<div style="margin-top:12px">${DRINKS.map(x=>`<div class="drink"><span class="named">${ico(x[2])}${x[1]}</span><button data-add="${x[0]}" data-n="-1" aria-label="manner ${x[1]}">−</button><output>${d.drinks[x[0]]||0}</output><button data-add="${x[0]}" data-n="1" aria-label="méi ${x[1]}">+</button></div>`).join("")}
+ <p class="mute">${DRINKS.reduce((t,x)=>t+(d.drinks[x[0]]||0)*units(x[3],x[4]),0).toLocaleString("de-LU",{maximumFractionDigits:1})} Eenheeten</p></div>`}
  <p>Wéi fills du dech?</p><div class="moods">${MOODS.map((w,i)=>`<button data-mood="${i+1}" class="${d.mood===i+1?"sel":""}" aria-pressed="${d.mood===i+1}">${ico("mood"+(i+1))}${w}</button>`).join("")}</div>
  <label style="margin-top:12px">Notiz<textarea id="note" rows="2" maxlength="500">${esc(d.note)}</textarea></label>
  ${S.days[d.key]?`<button class="link" data-del>Dësen Dag läschen</button>`:""}
- <div class="row actions"><button data-close>Ofbriechen</button><button class="pri" data-save>Späicheren</button></div>`;
+ <div class="row actions"><button data-close>Ofbriechen</button><button class="pri" data-save ${d.dry===null?"disabled":""}>Späicheren</button></div>`;
 }
 function breathe(){
  let t=0;
  dlg.innerHTML=`<div style="text-align:center"><h2 id="bt" aria-live="polite"></h2><div class="orb" id="orb"></div><p class="mute" id="bs"></p><button data-close>Fäerdeg</button></div>`;
  openDlg();
+ const show=(el,text)=>{if(el.textContent!==text)el.textContent=text};
  const step=()=>{
   if(t>=64){clearInterval(timer);$("bt").textContent="Gutt gemaach";$("bs").textContent="Drénk elo e Glas Waasser.";return}
-  const inn=t%8<4;$("bt").textContent=inn?"Otem an…":"Otem aus…";
-  $("orb").style.transform=`scale(${inn?1.7:.8})`;$("bs").textContent=(64-t)+" Sekonnen";t+=4;
+  const inn=t%8<4;show($("bt"),inn?"Otem an…":"Otem aus…");
+  $("orb").style.transform=`scale(${inn?1.35:.8})`;$("bs").textContent=(64-t)+" Sekonnen";t++;
  };
- step();timer=setInterval(step,4000);
+ step();timer=setInterval(step,1000);
 }
 function settle(){
  clearInterval(timer);
  // zougemaach ouni ze späicheren: den Entworf bleift
- if(draft){const was=entryOf(draft.key,!draft.dry&&!S.days[draft.key]);if(JSON.stringify(was)!==JSON.stringify(draft))drafts[draft.key]=draft}
+ if(draft){const was=entryOf(draft.key,draft.dry===false);if(JSON.stringify(was)!==JSON.stringify(draft))drafts[draft.key]=draft}
  draft=null;
 }
 const shut=()=>{dlg.close();settle()};
@@ -604,17 +629,19 @@ document.addEventListener("click",ev=>{
  const b=ev.target.closest("button");if(!b||b.disabled)return;const a=b.dataset;
  if(a.acc)account(a.acc,b);
  else if(a.go)go(a.go);
- else if(a.quick){setDay(a.quick,{dry:true,mood:0,note:"",drinks:{}});save();render()}
+ else if(a.quick)celebrate(()=>{setDay(a.quick,{dry:true,mood:0,note:"",drinks:{}});save();render()});
  else if(a.day)openDay(a.day,a.wet);
  else if(a.span){span=a.span;render()}
  else if(a.year){year+=+a.year;render()}
  else if(a.open){const[y,m]=a.open.split("-").map(Number);month=new Date(y,m,1);span="mount";go("kal")}
  else if(a.month){month=new Date(month.getFullYear(),month.getMonth()+ +a.month,1);render()}
  else if(a.calc){calc[a.calc]=Math.max(0,(calc[a.calc]||0)+ +a.n);updCalc()}
+ else if("mine"in a){const ml=Math.max(0,+$("ml").value||0),pc=Math.max(0,Math.min(100,+$("pct").value||0));calc.mine=(calc.mine||0)+units(ml,pc);updCalc();toast("Derbäigerechent")}
+ else if("clear"in a){for(const k in calc)delete calc[k];updCalc()}
  else if(a.dry!==undefined){draft.dry=a.dry==="1";drawDay()}
  else if(a.add){draft.drinks[a.add]=Math.max(0,(draft.drinks[a.add]||0)+ +a.n);drawDay()}
  else if(a.mood){draft.mood=draft.mood===+a.mood?0:+a.mood;drawDay()}
- else if("save"in a){const{key,...e}=draft;if(e.dry)e.drinks={};setDay(key,e);delete drafts[key];draft=null;save();dlg.close();render()}
+ else if("save"in a){const{key,...e}=draft;if(e.dry)e.drinks={};delete drafts[key];draft=null;dlg.close();celebrate(()=>{setDay(key,e);save();render()})}
  else if("del"in a){const key=draft.key,old=S.days[key];delDay(key);delete drafts[key];draft=null;save();dlg.close();render();toast("Dag geläscht",()=>{setDay(key,old);save();render()})}
  else if("discard"in a){delete drafts[draft.key];draft=entryOf(draft.key);drawDay()}
  else if("undo"in a){const f=undo;$("toast").textContent="";undo=null;f?.()}
