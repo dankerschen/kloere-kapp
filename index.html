@@ -105,11 +105,12 @@ button.mon{display:grid;grid-template-columns:minmax(min-content,5.4em) minmax(3
 .week{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;column-gap:10px;border-top:1px solid var(--line);padding-top:10px}
 .week b{grid-column:1/-1;margin-bottom:4px}
 
+.badge small{display:block}
 .badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 8px;text-align:center;margin-bottom:20px}
 .badge{font-weight:700;line-height:1.2;color:var(--mute)}
 .ico{display:block;flex:none;width:44px;height:44px;border-radius:50%}.named{display:flex;align-items:center;gap:10px}
 @media(max-width:359px){.drink{gap:5px}.drink .named{gap:7px}.drink .ico{width:32px;height:32px}}
-.badge i{display:block;width:84px;height:84px;margin:0 auto 8px;border-radius:50%;border:2px dashed var(--line);padding:4px}
+.badge i{display:block;width:84px;max-width:100%;aspect-ratio:1;margin:0 auto 8px;border-radius:50%;border:2px dashed var(--line);padding:4px}
 .badge .ico{width:100%;height:100%;filter:grayscale(1);opacity:.4}
 .badge.on{color:var(--ink)}
 .badge.on i{border:3px solid var(--broom);padding:2px}.badge.on .ico{filter:none;opacity:1}
@@ -183,10 +184,22 @@ const TIPPS=[
 "Bal um Zil. Wat war méi einfach, wéi s de geduecht hues?",
 "Plang, wéi s du däi Januar ouni Alkohol feiers.",
 "Leschten Dag. Bravo! Huel dir Zäit, fir zréckzekucken."];
+// Pro Grupp: [Bild, Numm, Bedéngung, erreecht?]. Ouni Bedéngung seet den Numm schonn alles.
 const BADGES=[
- ["first","Éischten Dag",s=>s.dry>=1],["three","3 Deeg no-enaner",s=>s.best>=3],["week","Eng Woch no-enaner",s=>s.best>=7],
- ["half","Hallwe Mount",s=>s.half],["days21","21 Deeg ouni Alkohol",s=>s.dry>=21],["month","Ganze Mount",s=>s.full],
- ["weekend","Éischte Weekend",s=>s.weekend],["money","100 € gespuert",s=>s.money>=100],["notes","10 Notizen",s=>s.notes>=10]];
+ ["Serien",[
+  ["three","3 Deeg no-enaner","",s=>s.best>=3],["week","Eng Woch no-enaner","",s=>s.best>=7],["row14","2 Wochen no-enaner","",s=>s.best>=14],
+  ["row30","30 Deeg no-enaner","",s=>s.best>=30],["row60","60 Deeg no-enaner","",s=>s.best>=60],["row100","100 Deeg no-enaner","",s=>s.best>=100]]],
+ ["Deeg ouni Alkohol",[
+  ["first","Éischten Dag","",s=>s.dry>=1],["days21","21 Deeg","",s=>s.dry>=21],["d50","50 Deeg","",s=>s.dry>=50],
+  ["d100","100 Deeg","",s=>s.dry>=100],["d200","200 Deeg","",s=>s.dry>=200],["d365","365 Deeg","",s=>s.dry>=365]]],
+ ["Méint",[
+  ["half","Hallwe Mount","15 Deeg an engem Mount",s=>s.half],["month","Ganze Mount","All Dag vun engem Mount",s=>s.full>=1],["months3","3 ganz Méint","All Dag, dräi Méint",s=>s.full>=3]]],
+ ["Duerch d'Joer",[
+  ["spring","Fréijoer","30 Deeg vu Mäerz bis Mee",s=>s.season[0]>=30],["summer","Summer","30 Deeg vu Juni bis August",s=>s.season[1]>=30],["autumn","Hierscht","30 Deeg vu September bis November",s=>s.season[2]>=30],
+  ["winter","Wanter","30 Deeg vun Dezember bis Februar",s=>s.season[3]>=30],["natday","National&shy;feierdag","Den 23. Juni",s=>s.natday],["silvester","Silvester","Den 31. Dezember",s=>s.silvester]]],
+ ["Méi",[
+  ["weekend","Éischte Weekend","Samschdeg a Sonndeg",s=>s.weekends>=1],["weekends10","10 Weekender","Samschdeg a Sonndeg",s=>s.weekends>=10],["notes","10 Notizen","",s=>s.notes>=10],
+  ["money","100 € gespuert","",s=>s.money>=100],["money500","500 € gespuert","",s=>s.money>=500],["money1000","1000 € gespuert","",s=>s.money>=1000]]]];
 
 const ico=n=>`<img class="ico" src="img/ico/${n}.webp" alt="" width="192" height="192">`;
 const $=id=>document.getElementById(id);
@@ -257,17 +270,22 @@ function stats(start=parse(S.start),len=S.len){
 const monthStats=(y,m)=>stats(new Date(y,m,1),new Date(y,m+1,0).getDate());
 // Badgen zielen all agedroenen Dag, net nëmmen d'Challenge
 function allStats(){
- const s={dry:0,best:0,weekend:false,notes:0,half:false,full:false},months={};
+ const s={dry:0,best:0,weekends:0,notes:0,half:false,full:0,season:[0,0,0,0],natday:false,silvester:false},months={},seasons={};
  let run=0,prev="";
  for(const k of Object.keys(S.days).sort()){
   const e=S.days[k],d=parse(k);
   if(e.note)s.notes++;
   if(!e.dry)continue;
   s.dry++;run=prev===iso(add(d,-1))?run+1:1;prev=k;s.best=Math.max(s.best,run);
-  if(d.getDay()===0&&S.days[iso(add(d,-1))]?.dry)s.weekend=true;
-  const m=k.slice(0,7),n=months[m]=(months[m]||0)+1;
+  if(d.getDay()===0&&S.days[iso(add(d,-1))]?.dry)s.weekends++;
+  const m=d.getMonth(),mk=k.slice(0,7),n=months[mk]=(months[mk]||0)+1;
   if(n>=15)s.half=true;
-  if(n===new Date(d.getFullYear(),d.getMonth()+1,0).getDate())s.full=true;
+  if(n===new Date(d.getFullYear(),m+1,0).getDate())s.full++;
+  // 0 Fréijoer, 1 Summer, 2 Hierscht, 3 Wanter (Januar a Februar gehéieren zum Wanter vum Joer virdrun)
+  const q=Math.floor((m+10)%12/3),sk=(d.getFullYear()-(m<2?1:0))+"-"+q;
+  seasons[sk]=(seasons[sk]||0)+1;s.season[q]=Math.max(s.season[q],seasons[sk]);
+  if(k.endsWith("-06-23"))s.natday=true;
+  if(k.endsWith("-12-31"))s.silvester=true;
  }
  s.money=s.dry*weekSum(x=>S.price[x[0]])/7;
  return s;
@@ -337,8 +355,9 @@ rechner(){
  <div class="card"><h2>Eegent Gedrénks</h2><div class="row"><label>Quantitéit (ml)<input id="ml" type="number" min="0" inputmode="numeric" value="500"></label><label>Alkohol (% vol)<input id="pct" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="5"></label></div><p id="own"></p></div>`;
 },
 badges(){
- const s=stats(),all=allStats();
- return`<h1>Badgen</h1><div class="card"><div class="badges">${BADGES.map(([i,t,f])=>{const on=f(all);return`<div class="badge ${on?"on":""}"><i>${ico(i)}</i>${t}<br><small>${on?"kritt":"nach net"}</small></div>`}).join("")}</div><p class="mute">Badgen zielen all deng Deeg, net nëmmen déi vun der Challenge.</p></div>
+ const s=stats(),all=allStats();let got=0,total=0;
+ const groups=BADGES.map(([g,list])=>`<div class="card"><h2>${g}</h2><div class="badges">${list.map(([i,t,h,f])=>{const on=f(all);total++;if(on)got++;return`<div class="badge ${on?"on":""}"><i>${ico(i)}</i>${t}<br><small>${on?"kritt":h||"nach net"}</small></div>`}).join("")}</div></div>`).join("");
+ return`<h1>Badgen</h1><p class="mute">${got} vun ${total} kritt. Badgen zielen all deng Deeg, net nëmmen déi vun der Challenge.</p>${groups}
  <h2>Deng Challenge</h2>${statGrid(diff(parse(S.start),new Date())<0?{...s,cur:0}:s)}<div class="card" style="margin-top:12px">Längst Serie: <b>${s.best}</b> Deeg · Agedroen: <b>${s.logged}</b> Deeg<p class="mute">Suen, Kalorien an Eenheete si geschat, op Basis vun denger normaler Woch.</p></div>`;
 },
 mei(){
