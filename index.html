@@ -13,10 +13,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,700;0,800;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* "Kloere Kapp": the Éislek in the morning. The mist over it (--fog) thins with every dry day. */
-:root{--bg:#e9ede3;--card:#f8f9f1;--ink:#12302b;--mute:#48615a;--line:#c6d1c3;--acc:#1f5f62;--acc-ink:#fff;--soft:#d8e5d9;--dry:#1f5f62;--dry-ink:#fff;--wet:#f4c11f;--wet-ink:#2b2200;--feature:#153f3a;--feature-ink:#f3f2dc;--sky:#f3f2dc;--dusk:transparent;--art:none;color-scheme:light;--broom:#f4c11f;--broom-ink:#2b2200;
+:root{--bg:#e9ede3;--card:#f8f9f1;--ink:#12302b;--mute:#48615a;--line:#c6d1c3;--acc:#1f5f62;--acc-ink:#fff;--soft:#d8e5d9;--dry:#1f5f62;--dry-ink:#fff;--wet:#f4c11f;--wet-ink:#2b2200;--feature:#153f3a;--feature-ink:#f3f2dc;--field:#748a82;--sky:#f3f2dc;--dusk:transparent;--art:none;color-scheme:light;--broom:#f4c11f;--broom-ink:#2b2200;
 --drop:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M6 0C6 0 0 7 0 10.5a6 5.5 0 0 0 12 0C12 7 6 0 6 0z'/%3E%3C/svg%3E");--display:"Alegreya",Georgia,serif;--body:"Alegreya Sans",system-ui,-apple-system,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1b19;--card:#162a27;--ink:#e8efe2;--mute:#a3b8ae;--line:#2c443f;--acc:#8ecbbd;--acc-ink:#07201d;--soft:#213f39;--dry:#8ecbbd;--dry-ink:#07201d;--wet:#e9b824;--wet-ink:#2b2200;--feature:#1d3b36;--feature-ink:#f3f2dc;--sky:#132a2e;--dusk:#132a2e;--art:brightness(.5) saturate(.85);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0d1b19;--card:#162a27;--ink:#e8efe2;--mute:#a3b8ae;--line:#2c443f;--acc:#8ecbbd;--acc-ink:#07201d;--soft:#213f39;--dry:#8ecbbd;--dry-ink:#07201d;--wet:#e9b824;--wet-ink:#2b2200;--feature:#1d3b36;--feature-ink:#f3f2dc;--sky:#132a2e;--dusk:#132a2e;--art:brightness(.5) saturate(.85);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1b19;--card:#162a27;--ink:#e8efe2;--mute:#a3b8ae;--line:#2c443f;--acc:#8ecbbd;--acc-ink:#07201d;--soft:#213f39;--dry:#8ecbbd;--dry-ink:#07201d;--wet:#e9b824;--wet-ink:#2b2200;--feature:#1d3b36;--feature-ink:#f3f2dc;--field:#5f8077;--sky:#132a2e;--dusk:#132a2e;--art:brightness(.5) saturate(.85);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1b19;--card:#162a27;--ink:#e8efe2;--mute:#a3b8ae;--line:#2c443f;--acc:#8ecbbd;--acc-ink:#07201d;--soft:#213f39;--dry:#8ecbbd;--dry-ink:#07201d;--wet:#e9b824;--wet-ink:#2b2200;--feature:#1d3b36;--feature-ink:#f3f2dc;--field:#5f8077;--sky:#132a2e;--dusk:#132a2e;--art:brightness(.5) saturate(.85);color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--body);padding-bottom:calc(92px + env(safe-area-inset-bottom));font-variant-numeric:lining-nums tabular-nums}
 main{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 20px 0}
@@ -34,14 +34,14 @@ button:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .checkin button:focus-visible{outline-color:var(--broom)}
 label{display:block;font-size:.95rem;color:var(--mute);margin-bottom:10px}
-input,textarea,select{width:100%;min-height:47px;font:1rem var(--body);padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+input,textarea,select{width:100%;min-height:47px;font:1rem var(--body);padding:11px 12px;border-radius:10px;border:1.5px solid var(--field);background:var(--card);color:var(--ink)}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:47px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto;min-width:0}
 .row>label{flex:1 1 130px}
 .row>button{min-width:min-content;padding-left:12px;padding-right:12px}
 .row>.step{flex:0 0 48px;padding:0;font-size:1.4rem}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--soft);border-radius:14px;margin-bottom:16px}
-.seg button{border:0;border-radius:11px}.seg button[aria-pressed="true"]{background:var(--feature);color:var(--feature-ink)}
+.seg button{border:0;border-radius:11px}.seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
 .seg+.card{border-top:0;padding-top:0}
 .nav-row{align-items:center;margin-bottom:12px}.nav-row h2{text-align:center;margin:0}
 
@@ -51,7 +51,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 h1+.card{border-top:0;padding-top:0}
 
 /* landscape and mist */
-.hero{position:relative;height:clamp(270px,78vw,390px);margin:0 -20px;overflow:hidden;background:var(--sky);--fog:1}
+.hero{position:relative;height:clamp(160px,min(78vw,29vh),390px);margin:0 -20px;overflow:hidden;background:var(--sky);--fog:1}
 .hero:first-child{margin-top:calc(-20px - env(safe-area-inset-top))}
 .hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%;filter:var(--art)}
 .mist{position:absolute;inset:0;pointer-events:none;opacity:var(--fog);transition:opacity 1.8s ease-out;
@@ -120,7 +120,7 @@ button.mon{display:grid;grid-template-columns:minmax(min-content,5.4em) minmax(3
 .or{text-align:center;color:var(--mute);margin:10px 0;font-size:.95rem}.acc input{margin-bottom:8px}.acc .wide{width:100%}.link{border:0;padding:8px 0;text-decoration:underline;color:var(--mute)}
 #sync{min-height:1.2em}
 #bac b{display:block;font:800 2rem/1.2 var(--display);color:var(--ink)}
-.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.moods button{padding:5px}.moods .ico{width:100%;height:auto;max-width:48px;aspect-ratio:1;margin:auto}
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.moods button{padding:5px 2px;font-size:.75rem;font-weight:500}.moods .ico{width:100%;height:auto;max-width:48px;aspect-ratio:1;margin:auto}
 
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 nav button{overflow:hidden;border:0;flex:1;min-width:0;max-width:90px;font-size:.8rem;font-weight:500;color:var(--mute);padding:4px 0}
@@ -130,6 +130,12 @@ nav button[aria-current] svg{background:var(--feature);color:var(--broom)}
 
 dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);width:min(480px,94vw);max-height:90vh;padding:22px 20px}
 dialog::backdrop{background:#07181699}
+.actions{position:sticky;bottom:-22px;background:var(--bg);padding:10px 0 22px;margin-bottom:-22px}
+#toast{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));width:max-content;max-width:92vw;display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;background:var(--ink);color:var(--bg)}
+#toast:empty{display:none}#toast button{color:inherit;border-color:currentColor}
+.cal button.hasnote{position:relative}.cal .hasnote::before{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:currentColor}
+button.entry{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;font-weight:400}
+.entry span{flex:1;min-width:0;overflow-wrap:anywhere}.entry b{display:block}
 .orb{width:100px;height:100px;border-radius:50%;background:var(--broom);box-shadow:0 0 0 14px color-mix(in srgb,var(--broom) 30%,transparent),0 0 0 28px color-mix(in srgb,var(--broom) 14%,transparent);margin:62px auto;transition:transform 4s ease-in-out}
 @media (min-width:600px){.hero,.hero:first-child{margin:0 -20px;border-radius:28px 28px 0 0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -138,6 +144,7 @@ dialog::backdrop{background:#07181699}
 <body>
 <main id="app"></main>
 <nav id="nav"></nav>
+<div id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
 <script src="firebase-config.js"></script>
 <script>
@@ -161,7 +168,7 @@ const TIPPS=[
 "Gëff dengem alkoholfräie Gedrénks e schéint Glas, Äis an eng Zitrounescheif.",
 "Déi éischt Woch ass bal eriwwer. Wéi schléifs du?",
 "E Spazéiergang vun 20 Minutten mécht de Kapp fräi.",
-"„Nee merci, ech maachen e Januar ouni Alkohol.“ Méi muss een net erklären.",
+"„Nee merci, ech maache grad eng Paus.“ Méi muss een net erklären.",
 "Kuck, wat s du schonn u Suen gespuert hues. Wat géifs du dir domat leeschten?",
 "Huel eng Fläsch Waasser mat, wou s de och gees.",
 "Probéier haut e Mocktail: Ingwer, Limett, Mënz a Sprudel.",
@@ -178,12 +185,17 @@ const TIPPS=[
 "Kach e Rezept, dat s du nach ni probéiert hues.",
 "Wann s du an d'Wiertschaft gees, bestell als éischt eppes ouni Alkohol.",
 "Schreif dräi Saachen op, fir déi s du dankbar bass.",
-"Iwwerlee schonn, wéi s du am Februar drénke wëlls.",
+"Iwwerlee schonn, wéi s du no der Challenge drénke wëlls.",
 "Alkoholfräi Deeg all Woch ze halen, ass e gutt Zil fir duerno.",
 "Wéi ee Gedrénks ouni Alkohol war bis elo däi Favorit?",
 "Bal um Zil. Wat war méi einfach, wéi s de geduecht hues?",
-"Plang, wéi s du däi Januar ouni Alkohol feiers.",
+"Plang, wéi s du deng Challenge feiers.",
 "Leschten Dag. Bravo! Huel dir Zäit, fir zréckzekucken."];
+// Tipps mat engem feste Moment hänken un der Plaz an der Challenge, déi aner dréien
+const POOL=TIPPS.filter((_,j)=>![0,6,13,14,20,25,28,29,30].includes(j));
+const tip=(i,len)=>i===len-1?TIPPS[30]:i===0?TIPPS[0]:i===len-2?TIPPS[29]:i===len-3?TIPPS[28]:i===len-6&&len>10?TIPPS[25]:
+ len>=10&&i===Math.floor(len/2)-1?TIPPS[13]:i===6&&len>8?TIPPS[6]:i===20&&len>22?TIPPS[20]:POOL[i%POOL.length];
+const MOODS=["Schlecht","Net gutt","Et geet","Gutt","Super"];
 // Pro Grupp: [Bild, Numm, Bedéngung, erreecht?]. Ouni Bedéngung seet den Numm schonn alles.
 const BADGES=[
  ["Serien",[
@@ -214,7 +226,7 @@ const eur=n=>n.toLocaleString("de-LU",{maximumFractionDigits:0})+" €";
 
 function defaults(){
  const n=new Date(), y=n.getMonth()<2?n.getFullYear():n.getFullYear()+1;
- return{start:y+"-01-01",len:31,why:"",week:{beier:4,wain:3,cremant:1,schnaps:0,cocktail:1},price:Object.fromEntries(DRINKS.map(d=>[d[0],d[6]])),days:{},gone:{},setT:0,owner:""};
+ return{start:y+"-01-01",len:31,why:"",week:{beier:4,wain:3,cremant:1,schnaps:0,cocktail:1},price:Object.fromEntries(DRINKS.map(d=>[d[0],d[6]])),days:{},gone:{},won:{},setT:0,owner:""};
 }
 // Kee vertraue am gespäicherten oder importéierten Inhalt
 function clean(o){
@@ -230,6 +242,7 @@ function clean(o){
   for(const[id]of DRINKS)if(num(v.drinks?.[id],0))d.days[k].drinks[id]=num(v.drinks[id],0);
  }
  for(const[k,t]of Object.entries(o.gone||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&+t>0)d.gone[k]=+t;
+ for(const id of["money","money500","money1000"])if(o.won?.[id])d.won[id]=1;
  d.setT=+o.setT||0;d.owner=String(o.owner||"");
  return d;
 }
@@ -262,8 +275,10 @@ function stats(start=parse(S.start),len=S.len){
  }
  // aktuell Serie: vun haut (oder gëschter, wann haut nach eidel ass) no hannen
  let d=new Date();if(!S.days[iso(d)])d=add(d,-1);
+ let pending=false;
+ if(!S.days[iso(d)]&&S.days[iso(add(d,-1))]?.dry){d=add(d,-1);pending=true}
  while(S.days[iso(d)]?.dry){cur++;d=add(d,-1)}
- return{dry,best,cur,weekend,notes,logged,len,
+ return{dry,best,cur,pending,weekend,notes,logged,len,
   money:dry*weekSum(x=>S.price[x[0]])/7,kcal:dry*weekSum(x=>x[5])/7,units:dry*weekSum(x=>units(x[3],x[4]))/7};
 }
 
@@ -293,7 +308,7 @@ function allStats(){
 let view="haut", month=null, year=null;
 const dayClass=k=>{const e=S.days[k];return e?(e.dry?"dry":"wet"):""};
 const statBox=(v,t)=>`<div class="stat"><b>${v}</b>${t}</div>`;
-const statGrid=s=>`<div class="stats">${statBox(s.cur,"Deeg no-enaner")}${statBox(eur(s.money),"gespuert")}${statBox(Math.round(s.kcal).toLocaleString("de-LU"),"kcal manner")}${statBox(Math.round(s.units),"Eenheete manner")}</div>`;
+const statGrid=s=>`<div class="stats">${statBox(s.cur,s.pending?"Deeg no-enaner, gëschter feelt nach":"Deeg no-enaner")}${statBox(eur(s.money),"gespuert")}${statBox(Math.round(s.kcal).toLocaleString("de-LU"),"kcal manner")}${statBox(Math.round(s.units),"Eenheete manner")}</div>`;
 
 let span="mount";
 function monthPanel(){
@@ -305,12 +320,15 @@ function monthPanel(){
  for(let k=1;k<=n;k++){
   const d=new Date(m.getFullYear(),m.getMonth(),k),key=iso(d),e=S.days[key],off=key>today;
   const state=e?(e.dry?"ouni Alkohol":"mat Alkohol"):"näischt agedroen";
-  cells+=`<button data-day="${key}" class="${e?(e.dry?"dry":"wet"):""} ${key===today?"today":""}" aria-label="${k}. ${MOUNT[m.getMonth()]}: ${state}" ${off?"disabled":""}>${k}</button>`;
+  cells+=`<button data-day="${key}" class="${e?(e.dry?"dry":"wet"):""} ${key===today?"today":""} ${e?.note?"hasnote":""}" aria-label="${k}. ${MOUNT[m.getMonth()]}: ${state}${e?.note?", mat Notiz":""}" ${off?"disabled":""}>${k}</button>`;
  }
+ const entries=Array.from({length:n},(_,k)=>iso(new Date(m.getFullYear(),m.getMonth(),k+1))).filter(k=>{const e=S.days[k];return e&&(e.note||e.mood||Object.keys(e.drinks).length)}).reverse().map(k=>{
+  const e=S.days[k],dr=DRINKS.filter(x=>e.drinks[x[0]]).map(x=>`${e.drinks[x[0]]} × ${x[1]}`).join(", ");
+  return`<button class="entry" data-day="${k}">${e.mood?ico("mood"+e.mood):""}<span><b>${long(parse(k))}</b>${[e.mood?MOODS[e.mood-1]:"",dr].filter(Boolean).join(" · ")}${e.note?`<br>${esc(e.note)}`:""}</span></button>`}).join("");
  return`<div class="card"><div class="row nav-row">
  <button class="step" data-month="-1" aria-label="Mount virdrun">‹</button><h2>${MOUNT[m.getMonth()]} ${m.getFullYear()}</h2><button class="step" data-month="1" aria-label="Nächste Mount">›</button></div>
  <div class="cal">${cells}</div><p class="mute"><span class="key"></span>ouni Alkohol &nbsp; <span class="key wet"></span>mat Alkohol<br> Tipp op en Dag, fir en anzedroen.</p></div>
- <div class="card"><h2>Am ${MOUNT[m.getMonth()]}</h2><div class="stats">${statBox(s.dry,"Deeg ouni Alkohol")}${statBox(s.logged-s.dry,"Deeg mat Alkohol")}${statBox(eur(s.money),"gespuert")}${statBox(s.best,"längst Serie")}</div></div>`;
+ <div class="card"><h2>Am ${MOUNT[m.getMonth()]}</h2><div class="stats">${statBox(s.dry,"Deeg ouni Alkohol")}${statBox(s.logged-s.dry,"Deeg mat Alkohol")}${statBox(eur(s.money),"gespuert")}${statBox(s.best,"längst Serie")}</div></div>${entries?`<div class="card"><h2>Notizen a Stëmmung</h2>${entries}</div>`:""}`;
 }
 function yearPanel(){
  const y=year||(year=new Date().getFullYear());let dry=0,logged=0,money=0;
@@ -325,19 +343,25 @@ haut(){
  const now=new Date(),start=parse(S.start),i=diff(start,now),key=iso(now),e=S.days[key],run=i>=0&&i<S.len;
  const s=run?stats():monthStats(now.getFullYear(),now.getMonth()),period=run?"an der Challenge":"am "+MOUNT[now.getMonth()];
  const y=iso(add(now,-1)),missed=Object.keys(S.days).length&&!S.days[y];
- const c=stats(),done=i>=S.len&&c.logged;
+ const c=stats(),done=i>=S.len;
  const from=run?start:new Date(now.getFullYear(),now.getMonth(),1);
  const trail=s.len>62?"":Array.from({length:s.len},(_,n)=>{const k=iso(add(from,n));return`<i class="${dayClass(k)}${k===key?" now":""}"></i>`}).join("");
- return`<header class="hero" data-fog="${(.92*(1-Math.min(1,s.dry/s.len))).toFixed(3)}"><img src="img/dall.webp" alt="" width="900" height="956"><span class="mist"></span><h1>Kloere Kapp</h1></header>
- <div class="count"><div class="big">${s.dry}</div><div><b>vun ${s.len} Deeg ouni Alkohol</b><div class="mute">${period}</div></div>${trail?`<div class="trail" aria-hidden="true">${trail}</div>`:""}${s.dry<s.len?`<p class="mute lift">Mat all Dag ouni Alkohol verzitt sech den Niwwel e bëssen.</p>`:""}</div>${S.why.trim()?`<p class="why">„${esc(S.why.trim())}“</p>`:""}
+ // Joer: all Dag zielt. Den Niwwel kuckt op déi lescht 30 Deeg, da sprëngt en net um Éischten zeréck
+ const inYear=Object.keys(S.days).filter(k=>k.startsWith(now.getFullYear()+"-")&&S.days[k].dry).length;
+ const clear=run?Math.min(1,s.dry/s.len):Array.from({length:30},(_,n)=>S.days[iso(add(now,-n))]?.dry).filter(Boolean).length/30;
+ const first=!Object.keys(S.days).length;
+ return`<header class="hero" data-fog="${(.92*(1-clear)).toFixed(3)}"><img src="img/dall.webp" alt="" width="900" height="956"><span class="mist"></span><h1>Kloere Kapp</h1></header>
+ <div class="count"><div class="big">${run?s.dry:inYear}</div><div><b>${run?`vun ${s.len} Deeg ouni Alkohol`:inYear===1?"Dag ouni Alkohol":"Deeg ouni Alkohol"}</b><div class="mute">${run?period:"am Joer "+now.getFullYear()}</div></div>${trail?`<div class="trail" aria-hidden="true">${trail}</div>`:""}
+ <p class="mute lift">${first?"Dréi hei all Dag an, ob en ouni Alkohol war.":run?`${inYear} ${inYear===1?"Dag":"Deeg"} ouni Alkohol dëst Joer.`:`${period[0].toUpperCase()+period.slice(1)}: ${s.dry} vun ${s.len} Deeg.`}${clear<1?" Mat all Dag ouni Alkohol verzitt sech den Niwwel e bëssen.":""}</p></div>
  <div class="card checkin"><h2>${long(now)}</h2>${run?`<div class="daynum">Dag ${i+1} vun ${S.len}</div>`:""}${e?`<p><i class="key${e.dry?"":" wet"}" aria-hidden="true"></i>${e.dry?"Haut ass en Dag ouni Alkohol. Flott!":"Haut mat Alkohol agedroen."}</p><button data-day="${key}">Änneren</button>`:
   `<p>Wéi war däin Dag?</p><div class="row"><button class="pri" data-quick="${key}">Ouni Alkohol</button><button data-day="${key}" data-wet="1">Mat Alkohol</button></div>`}</div>
+ ${S.why.trim()?`<p class="why">„${esc(S.why.trim())}“</p>`:""}
  ${missed?`<div class="card"><p>Gëschter ass nach net agedroen.</p><button data-day="${y}">Gëschter androen</button></div>`:""}
  ${i<0?`<div class="card"><h2>Nach ${-i} ${-i===1?"Dag":"Deeg"} bis d'Challenge</h2><p>Den ${start.getDate()}. ${MOUNT[start.getMonth()]} ${start.getFullYear()} geet et lass.</p><button data-go="mei">Astellen</button></div>`:""}
- ${done?`<div class="card"><h2>${c.dry>=S.len?"Challenge gepackt!":"D'Challenge ass eriwwer"}</h2><p>${c.dry} vun ${S.len} Deeg ouni Alkohol. Du kanns ëmmer weider androen.</p></div>`:""}
- ${run?`<div class="card"><h2>Tipp vum Dag</h2>${TIPPS[i%TIPPS.length]}</div>`:""}
+ ${done?`<div class="card"><h2>${c.dry>=S.len?"Challenge gepackt!":"D'Challenge ass eriwwer"}</h2><p>${c.dry} vun ${S.len} Deeg ouni Alkohol. Du kanns ëmmer weider androen.</p><button id="rejoin">Nächst Januar nees matmaachen</button></div>`:""}
+ ${run?`<div class="card"><h2>Tipp vum Dag</h2>${tip(i,S.len)}</div>`:""}
  <div class="card"><h2>Eng kuerz Paus?</h2><p class="mute">Eng Minutt roueg ootmen.</p><button id="breathe">Ootmen ufänken</button></div>
- ${statGrid(s)}`;
+ ${statGrid(s)}<p class="mute">Suen, kcal an Eenheete si geschat no denger normaler Woch. <button class="link" data-go="mei">Upassen</button></p>`;
 },
 kal(){
  const tabs=[["mount","Mount"],["joer","Joer"]].map(([v,n])=>`<button data-span="${v}" aria-pressed="${span===v}">${n}</button>`).join("");
@@ -356,7 +380,7 @@ rechner(){
 },
 badges(){
  const s=stats(),all=allStats();let got=0,total=0;
- const groups=BADGES.map(([g,list])=>`<div class="card"><h2>${g}</h2><div class="badges">${list.map(([i,t,h,f])=>{const on=f(all);total++;if(on)got++;return`<div class="badge ${on?"on":""}"><i>${ico(i)}</i>${t}<br><small>${on?"kritt":h||"nach net"}</small></div>`}).join("")}</div></div>`).join("");
+ const groups=BADGES.map(([g,list])=>`<div class="card"><h2>${g}</h2><div class="badges">${list.map(([i,t,h,f])=>{const on=f(all)||!!S.won[i];total++;if(on)got++;return`<div class="badge ${on?"on":""}"><i>${ico(i)}</i>${t}<br><small>${on?"kritt":h||"nach net"}</small></div>`}).join("")}</div></div>`).join("");
  return`<h1>Badgen</h1><p class="mute">${got} vun ${total} kritt. Badgen zielen all deng Deeg, net nëmmen déi vun der Challenge.</p>${groups}
  <h2>Deng Challenge</h2>${statGrid(diff(parse(S.start),new Date())<0?{...s,cur:0}:s)}<div class="card" style="margin-top:12px">Längst Serie: <b>${s.best}</b> Deeg · Agedroen: <b>${s.logged}</b> Deeg<p class="mute">Suen, Kalorien an Eenheete si geschat, op Basis vun denger normaler Woch.</p></div>`;
 },
@@ -367,7 +391,7 @@ mei(){
  <label>Firwat maachen ech mat?<textarea rows="2" maxlength="500" data-set="why">${esc(S.why)}</textarea></label></div>
  <div class="card"><h2>Meng normal Woch</h2><p class="mute">Wéi vill Glieser pro Woch, a wat kascht ee Glas?</p>
  ${DRINKS.map(d=>`<div class="week"><b class="named">${ico(d[2])}${d[1]}</b><label>Glieser pro Woch<input id="w-${d[0]}" type="number" min="0" inputmode="numeric" data-week="${d[0]}" value="${S.week[d[0]]}"></label><label>Präis pro Glas (€)<input id="p-${d[0]}" type="number" min="0" step="0.5" inputmode="decimal" data-price="${d[0]}" value="${S.price[d[0]]}"></label></div>`).join("")}</div>
- <div class="card"><h2>Sécherung</h2><p class="mute">Zousätzlech zum Konto kanns du de Code kopéieren an als Sécherung halen. Importéiere féiert d'Donnéeë zesummen.</p>
+ <div class="card"><h2>Sécherung</h2><p class="mute">Zousätzlech zum Konto kanns du de Code kopéieren an als Sécherung halen. Importéiere féiert d'Donnéeë zesummen, wat méi nei ass, bleift.</p>
  <textarea id="backup" rows="3" aria-label="Sécherungscode" placeholder="Code hei apechen"></textarea>
  <div class="row" style="margin-top:8px"><button id="export">Kopéieren</button><button id="import">Importéieren</button></div><p id="msg" role="status"></p>
  <button id="reset">Alles läschen</button></div>
@@ -407,11 +431,11 @@ function accountCard(){
  const off=cloud?"":"disabled";
  const why=cloud?"Log dech an, da ginn deng Donnéeë gespäichert an tëscht Handy a Computer synchroniséiert.":!window.FIREBASE_CONFIG?"D'Aloggen ass nach net ageriicht. Deng Donnéeë bleiwen an dësem Browser.":"D'Aloggen ass grad net erreechbar. Kuck no denger Verbindung.";
  return`<div class="card acc"><h2>Aloggen a späicheren</h2><p class="mute">${why}</p>
- <button class="pri wide" data-acc="google" ${off}>Mat Google aloggen</button><div class="or">oder mat E-Mail</div>
+ <form id="login"><button type="button" class="pri wide" data-acc="google" ${off}>Mat Google aloggen</button><div class="or">oder mat E-Mail</div>
  <input type="email" id="acEmail" placeholder="E-Mail" autocomplete="email" aria-label="E-Mail" ${off}>
  <input type="password" id="acPass" placeholder="Passwuert (6+ Zeechen)" autocomplete="current-password" aria-label="Passwuert" ${off}>
- <div class="row"><button class="pri" data-acc="signin" ${off}>Aloggen</button><button data-acc="signup" ${off}>Konto uleeën</button></div>
- <button class="link" data-acc="reset" ${off}>Passwuert vergiess?</button><p id="acmsg" role="alert">${esc(authMsg)}</p></div>`;
+ <div class="row"><button type="submit" class="pri" ${off}>Aloggen</button><button type="button" data-acc="signup" ${off}>Konto uleeën</button></div>
+ <button type="button" class="link" data-acc="reset" ${off}>Passwuert vergiess?</button></form><p id="acmsg" role="alert">${esc(authMsg)}</p></div>`;
 }
 const AUTH={"auth/invalid-credential":"Falsch E-Mail oder falscht Passwuert.","auth/wrong-password":"Falsch E-Mail oder falscht Passwuert.","auth/user-not-found":"Kee Konto mat dëser E-Mail.",
  "auth/email-already-in-use":"Fir dës E-Mail gëtt et schonn e Konto. Probéier „Aloggen“.","auth/weak-password":"D'Passwuert brauch op d'mannst 6 Zeechen.","auth/invalid-email":"Dës E-Mail-Adress stëmmt net.",
@@ -432,19 +456,24 @@ async function sync(){
 const dayCount=()=>{const n=Object.keys(S.days).length;return`${n} ${n===1?"Dag":"Deeg"}`};
 function askLocal(){
  dlg.innerHTML=`<h2>Donnéeën iwwerhuelen?</h2><p>An dësem Browser ${Object.keys(S.days).length===1?"ass":"sinn"} ${dayCount()} agedroen. ${Object.keys(S.days).length===1?"Soll en":"Solle se"} bei däi Konto kommen?</p><div class="row"><button class="pri" data-acc="keep" autofocus>Jo, iwwerhuelen</button><button data-acc="drop">Nee, läschen</button></div>`;
+ label();
 }
 function askDrop(){
  dlg.innerHTML=`<h2>Wierklech läschen?</h2><p>${dayCount()} aus dësem Browser ${Object.keys(S.days).length===1?"gëtt":"gi"} geläscht. Wat schonn am Konto ass, bleift.</p><div class="row"><button class="pri" data-acc="back">Zeréck</button><button data-acc="confirmdrop">Jo, läschen</button></div>`;
- dlg.querySelector(".pri").focus();
+ label();dlg.querySelector(".pri").focus();
+}
+function askOut(){
+ dlg.innerHTML=`<h2>Ausloggen?</h2><p>Deng Donnéeë bleiwen am Konto a ginn aus dësem Browser ewechgeholl.</p><p id="omsg" role="alert"></p><div class="row"><button class="pri" data-close autofocus>Ofbriechen</button><button data-acc="signoutyes">Ausloggen</button></div>`;
+ openDlg();
 }
 function askReset(){
  dlg.innerHTML=`<h2>Alles läschen?</h2><p>${dayCount()}, däi Grond an deng Astellunge gi geläscht. Dat kann een net réckgängeg maachen.</p>${S.owner?"<p><b>Dat gëllt och fir däi Konto an all deng Apparater.</b></p>":""}<div class="row"><button class="pri" data-close autofocus>Ofbriechen</button><button data-wipe="yes">Jo, alles läschen</button></div><button class="link" data-wipe="copy">Fir d'éischt eng Sécherung kopéieren</button><p id="wmsg" role="status"></p>`;
- dlg.showModal();
+ openDlg();
 }
 function wipe(how){
  if(how==="copy"){const t=JSON.stringify(S),fail=()=>{$("wmsg").textContent="Kopéieren huet net geklappt. Maach zou a benotz Sécherung."};
   navigator.clipboard?navigator.clipboard.writeText(t).then(()=>{$("wmsg").textContent="Sécherung kopéiert. Späicher se an enger Notiz."},fail):fail();return}
- const n=defaults();n.setT=Date.now();n.owner=S.owner;n.gone={...S.gone};for(const k of Object.keys(S.days))n.gone[k]=n.setT;S=n;forgetBody();save();month=null;dlg.close();render();$("msg").textContent="Alles geläscht";
+ const n=defaults();n.setT=Date.now();n.owner=S.owner;n.gone={...S.gone};for(const k of Object.keys(S.days))n.gone[k]=n.setT;S=n;forgetBody();save();month=null;for(const k in drafts)delete drafts[k];dlg.close();render();toast("Alles geläscht");
 }
 async function onUser(u){
  user=u;authMsg="";
@@ -471,9 +500,10 @@ async function account(act,b){
   else if(act==="signin")await cloud.signIn(email,pass);
   else if(act==="signup")await cloud.signUp(email,pass);
   else if(act==="reset"){if(!email)return say("Gëff fir d'éischt deng E-Mail an.");await cloud.reset(email);say("Mir hunn dir eng E-Mail geschéckt.")}
-  else if(act==="signout"){
-   if(!(await sync())&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Net gespäichert. Trotzdeem ausloggen?";return}
-   user=null;await cloud.signOut();S=defaults();forgetBody();store();render();
+  else if(act==="signout")askOut();
+  else if(act==="signoutyes"){
+   if(!(await sync())&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Trotzdeem ausloggen";$("omsg").textContent="Déi lescht Ännerunge sinn net gespäichert a ginn da verluer.";return}
+   dlg.close();user=null;await cloud.signOut();S=defaults();forgetBody();store();render();
   }
  }catch(e){say(AUTH[e.code]??"Dat huet net geklappt. Probéier nach eng Kéier.")}
 }
@@ -489,7 +519,14 @@ function updCalc(){
  $("own").textContent="= "+units(ml,p).toFixed(1)+" Eenheeten ("+(units(ml,p)*10).toFixed(0)+" g Alkohol)";
 }
 let lastFog=1;
-function render(){
+const sig=el=>el.id?"#"+el.id:el.tagName+JSON.stringify(el.dataset);
+function keepFocus(draw){
+ const a=document.activeElement,key=a&&a!==document.body?sig(a):null,root=key&&a.closest("#app,#nav,#dlg");
+ draw();
+ if(root){const t=[...root.querySelectorAll("button,input,textarea,select")].find(x=>sig(x)===key);t?.focus({preventScroll:true})}
+}
+function render(){keepFocus(paint)}
+function paint(){
  $("app").innerHTML=(saveOk?"":`<div class="card">Dëse Browser späichert näischt. Benotz de Sécherungscode ënner „Méi“.</div>`)+VIEWS[view]();
  $("nav").innerHTML=NAV.map(([v,t,p])=>`<button data-go="${v}" ${v===view?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${t}</button>`).join("");
  const h=$("app").querySelector(".hero");
@@ -497,26 +534,42 @@ function render(){
  updCalc();
 }
 
-const dlg=$("dlg");let draft=null,timer=null;
-function openDay(key,wet){
- const e=S.days[key];
- draft={key,dry:e?e.dry:!wet,mood:e?.mood||0,note:e?.note||"",drinks:{...e?.drinks}};
- drawDay();dlg.showModal();
+const dlg=$("dlg");let draft=null,timer=null,toastTimer=null,undo=null;const drafts={};
+function toast(text,back){
+ clearTimeout(toastTimer);undo=back||null;
+ $("toast").innerHTML=esc(text)+(back?'<button data-undo>Zeréckhuelen</button>':"");
+ toastTimer=setTimeout(()=>$("toast").textContent="",back?8000:2500);
 }
-function drawDay(){
+const label=()=>{const h=dlg.querySelector("h2");if(h){h.id=h.id||"dt";dlg.setAttribute("aria-labelledby",h.id)}};
+// Zeréck um Handy mécht fir d'éischt d'Fënster zou
+function openDlg(){label();if(!dlg.open){dlg.showModal();history.pushState({view,dlg:true},"","#"+view)}}
+function go(v){if(v!==view){view=v;history.pushState({view},"","#"+v)}render();scrollTo(0,0)}
+addEventListener("popstate",()=>{
+ if(dlg.open&&!dlg.oncancel)shut();
+ const v=history.state?.view;if(v!==view&&VIEWS[v]){view=v;render();scrollTo(0,0)}
+});
+const entryOf=(key,wet)=>{const e=S.days[key];return{key,dry:e?e.dry:!wet,mood:e?.mood||0,note:e?.note||"",drinks:{...e?.drinks}}};
+function openDay(key,wet){
+ draft=drafts[key]||entryOf(key,wet);
+ drawDay();openDlg();
+}
+function drawDay(){keepFocus(paintDay);label()}
+function paintDay(){
  const d=draft;
  dlg.innerHTML=`<h2>${long(parse(d.key))}</h2>
+ ${drafts[d.key]?`<p class="mute">Net gespäichert Ännerunge vu virdrun. <button class="link" data-discard>Verwerfen</button></p>`:""}
  <div class="row"><button data-dry="1" class="${d.dry?"sel":""}" aria-pressed="${d.dry}"><i class="key" aria-hidden="true"></i>Ouni Alkohol</button><button data-dry="0" class="${d.dry?"":"sel"}" aria-pressed="${!d.dry}"><i class="key wet" aria-hidden="true"></i>Mat Alkohol</button></div>
  ${d.dry?"":`<div style="margin-top:12px">${DRINKS.map(x=>`<div class="drink"><span class="named">${ico(x[2])}${x[1]}</span><button data-add="${x[0]}" data-n="-1" aria-label="manner ${x[1]}">−</button><output>${d.drinks[x[0]]||0}</output><button data-add="${x[0]}" data-n="1" aria-label="méi ${x[1]}">+</button></div>`).join("")}
  <p class="mute">${DRINKS.reduce((t,x)=>t+(d.drinks[x[0]]||0)*units(x[3],x[4]),0).toFixed(1)} Eenheeten</p></div>`}
- <p>Wéi fills du dech?</p><div class="moods">${[1,2,3,4,5].map((m,i)=>`<button data-mood="${i+1}" class="${d.mood===i+1?"sel":""}" aria-label="Stëmmung ${i+1} vu 5" aria-pressed="${d.mood===i+1}">${ico("mood"+m)}</button>`).join("")}</div>
+ <p>Wéi fills du dech?</p><div class="moods">${MOODS.map((w,i)=>`<button data-mood="${i+1}" class="${d.mood===i+1?"sel":""}" aria-pressed="${d.mood===i+1}">${ico("mood"+(i+1))}${w}</button>`).join("")}</div>
  <label style="margin-top:12px">Notiz<textarea id="note" rows="2" maxlength="500">${esc(d.note)}</textarea></label>
- <div class="row"><button data-close>Ofbriechen</button>${S.days[d.key]?"<button data-del>Läschen</button>":""}<button class="pri" data-save>Späicheren</button></div>`;
+ ${S.days[d.key]?`<button class="link" data-del>Dësen Dag läschen</button>`:""}
+ <div class="row actions"><button data-close>Ofbriechen</button><button class="pri" data-save>Späicheren</button></div>`;
 }
 function breathe(){
  let t=0;
  dlg.innerHTML=`<div style="text-align:center"><h2 id="bt" aria-live="polite"></h2><div class="orb" id="orb"></div><p class="mute" id="bs"></p><button data-close>Fäerdeg</button></div>`;
- dlg.showModal();
+ openDlg();
  const step=()=>{
   if(t>=64){clearInterval(timer);$("bt").textContent="Gutt gemaach";$("bs").textContent="Drénk elo e Glas Waasser.";return}
   const inn=t%8<4;$("bt").textContent=inn?"Otem an…":"Otem aus…";
@@ -524,30 +577,54 @@ function breathe(){
  };
  step();timer=setInterval(step,4000);
 }
-dlg.addEventListener("close",()=>{clearInterval(timer);draft=null});
+function settle(){
+ clearInterval(timer);
+ // zougemaach ouni ze späicheren: den Entworf bleift
+ if(draft){const was=entryOf(draft.key,!draft.dry&&!S.days[draft.key]);if(JSON.stringify(was)!==JSON.stringify(draft))drafts[draft.key]=draft}
+ draft=null;
+}
+const shut=()=>{dlg.close();settle()};
+dlg.addEventListener("close",()=>{
+ if(dlg.open)return; // spéit Meldung vun der Fënster virdrun
+ settle();
+ if(history.state?.dlg)history.back();
+});
 
+// Feelend Deeg kommen dobäi, bei deenen aneren gewënnt déi méi nei Ännerung.
+// Astellunge ginn nëmmen iwwerholl, wann hei nach näischt geännert gouf.
+function restore(n){
+ let added=0;const d=defaults(),keys=["start","len","why","week","price"];
+ const untouched=keys.every(k=>JSON.stringify(S[k])===JSON.stringify(d[k]));
+ for(const[k,e]of Object.entries(n.days)){const mine=S.days[k];if(!mine){setDay(k,e);added++}else if(e.t>mine.t)S.days[k]=e}
+ if(untouched){for(const k of keys)S[k]=n[k];S.setT=Date.now()}
+ Object.assign(S.won,n.won);
+ return added;
+}
 document.addEventListener("click",ev=>{
  const b=ev.target.closest("button");if(!b||b.disabled)return;const a=b.dataset;
  if(a.acc)account(a.acc,b);
- else if(a.go){view=a.go;render();scrollTo(0,0)}
+ else if(a.go)go(a.go);
  else if(a.quick){setDay(a.quick,{dry:true,mood:0,note:"",drinks:{}});save();render()}
  else if(a.day)openDay(a.day,a.wet);
  else if(a.span){span=a.span;render()}
  else if(a.year){year+=+a.year;render()}
- else if(a.open){const[y,m]=a.open.split("-").map(Number);month=new Date(y,m,1);view="kal";span="mount";render();scrollTo(0,0)}
+ else if(a.open){const[y,m]=a.open.split("-").map(Number);month=new Date(y,m,1);span="mount";go("kal")}
  else if(a.month){month=new Date(month.getFullYear(),month.getMonth()+ +a.month,1);render()}
  else if(a.calc){calc[a.calc]=Math.max(0,(calc[a.calc]||0)+ +a.n);updCalc()}
  else if(a.dry!==undefined){draft.dry=a.dry==="1";drawDay()}
  else if(a.add){draft.drinks[a.add]=Math.max(0,(draft.drinks[a.add]||0)+ +a.n);drawDay()}
- else if(a.mood){draft.mood=+a.mood;drawDay()}
- else if("save"in a){const{key,...e}=draft;if(e.dry)e.drinks={};setDay(key,e);save();dlg.close();render()}
- else if("del"in a){delDay(draft.key);save();dlg.close();render()}
- else if("close"in a)dlg.close();
+ else if(a.mood){draft.mood=draft.mood===+a.mood?0:+a.mood;drawDay()}
+ else if("save"in a){const{key,...e}=draft;if(e.dry)e.drinks={};setDay(key,e);delete drafts[key];draft=null;save();dlg.close();render()}
+ else if("del"in a){const key=draft.key,old=S.days[key];delDay(key);delete drafts[key];draft=null;save();dlg.close();render();toast("Dag geläscht",()=>{setDay(key,old);save();render()})}
+ else if("discard"in a){delete drafts[draft.key];draft=entryOf(draft.key);drawDay()}
+ else if("undo"in a){const f=undo;$("toast").textContent="";undo=null;f?.()}
+ else if(b.id==="rejoin"){S.start=(new Date().getFullYear()+1)+"-01-01";S.setT=Date.now();save();render()}
+ else if("close"in a)shut();
  else if(b.id==="breathe")breathe();
  else if(b.id==="export"){const t=$("backup");t.value=JSON.stringify(S);t.select();
   const fail=()=>$("msg").textContent="Kopéier den Text am Feld mat der Hand.";
   navigator.clipboard?navigator.clipboard.writeText(t.value).then(()=>$("msg").textContent="Kopéiert",fail):fail()}
- else if(b.id==="import"){try{const o=JSON.parse($("backup").value);if(!o.days)throw 0;const n=clean(o),now=Date.now();for(const e of Object.values(n.days))e.t=now;n.setT=now;n.owner="";S=merge(S,n);save();month=null;render();$("msg").textContent="Importéiert"}catch(e){$("msg").textContent="Dëse Code ass net gülteg."}}
+ else if(b.id==="import"){try{const o=JSON.parse($("backup").value);if(!o.days)throw 0;const added=restore(clean(o));save();month=null;render();$("msg").textContent=`Importéiert: ${added} ${added===1?"Dag":"Deeg"} bäigesat.`}catch(e){$("msg").textContent="Dëse Code ass net gülteg."}}
  else if(b.id==="reset")askReset();
  else if(a.wipe)wipe(a.wipe);
 });
@@ -560,16 +637,35 @@ document.addEventListener("input",ev=>{
  if(a.set==="why")S.why=t.value;
  else if(a.set==="start"){if(!t.value)return;S.start=t.value}
  else if(a.set==="len"){if(!(+t.value>=1))return;S.len=Math.min(366,Math.round(+t.value))}
- else if(a.week)S.week[a.week]=Math.max(0,+t.value||0);
- else if(a.price)S.price[a.price]=Math.max(0,+t.value||0);
+ else if(a.week)S.week[a.week]=Math.min(999,Math.max(0,+t.value||0));
+ else if(a.price)S.price[a.price]=Math.min(999,Math.max(0,+t.value||0));
  else return;
  S.setT=Date.now();save();
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast(saveOk?"Gespäichert":"Net gespäichert"),600);
 });
+// Nom Verloossen vum Feld weist et dat, wat wierklech gespäichert ass
+document.addEventListener("change",ev=>{
+ const t=ev.target,a=t.dataset;
+ const real=a.set==="len"?S.len:a.set==="start"?S.start:a.week?S.week[a.week]:a.price?S.price[a.price]:null;
+ if(real===null||(t.value!==""&&(a.set==="start"?t.value===real:+t.value===real)))return;
+ t.value=real;clearTimeout(toastTimer);
+ toast(a.set==="len"?`Tëscht 1 an 366 Deeg. Gespäichert: ${real}.`:a.set==="start"?"Gëff en Datum un.":`Tëscht 0 an 999. Gespäichert: ${real}.`);
+});
+// Verdéngte Suen-Badge bleiwen, och wann d'Präisser sech änneren
+document.addEventListener("focusin",ev=>{
+ const a=ev.target.dataset;if(!a.week&&!a.price)return;
+ const all=allStats();
+ for(const[,list]of BADGES)for(const[id,,,f]of list)if(id.startsWith("money")&&f(all))S.won[id]=1;
+ store();
+});
+document.addEventListener("submit",ev=>{ev.preventDefault();if(ev.target.id==="login")account("signin")});
 
 window.claude?.hot?.snapshot(()=>({view,draft,calc}));
 function boot(d){
- if(VIEWS[d?.view])view=d.view;Object.assign(calc,d?.calc);render();
- if(d?.draft){draft=d.draft;drawDay();dlg.showModal()}
+ const h=location.hash.slice(1);if(Object.hasOwn(VIEWS,h))view=h;
+ if(VIEWS[d?.view])view=d.view;
+ history.scrollRestoration="manual";history.replaceState({view},"","#"+view);Object.assign(calc,d?.calc);render();
+ if(d?.draft){draft=d.draft;drawDay();openDlg()}
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script>
