@@ -1,6 +1,7 @@
 // Offline support. Own files: network first. Libraries and fonts: cache first.
-const CACHE = 'kloere-kapp-v3';
-const SHELL = ['./', './index.html', './firebase-config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './img/dall.webp'];
+const CACHE = 'kloere-kapp-v4';
+const SHELL = ['./', './index.html', './firebase-config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './img/dall.webp',
+  ...['beier','wain','cremant','schnaps','cocktail','first','three','week','half','days21','month','weekend','money','notes'].map(n => `./img/ico/${n}.webp`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(keys => Promise.all(keys.filter(k => k.startsWith('kloere-kapp-') && k !== CACHE).map(k => caches.delete(k))))

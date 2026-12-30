@@ -105,9 +105,12 @@ button.mon{display:grid;grid-template-columns:minmax(min-content,5.4em) minmax(3
 
 .badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 8px;text-align:center;margin-bottom:20px}
 .badge{font-weight:700;line-height:1.2;color:var(--mute)}
-.badge i{display:grid;place-items:center;width:84px;aspect-ratio:1;margin:0 auto 8px;border-radius:50%;border:2px dashed var(--line);font-style:normal;font-size:2.2rem;filter:grayscale(1);opacity:.5}
+.ico{display:block;flex:none;width:44px;height:44px;border-radius:50%}.named{display:flex;align-items:center;gap:10px}
+@media(max-width:359px){.drink{gap:5px}.drink .named{gap:7px}.drink .ico{width:32px;height:32px}}
+.badge i{display:block;width:84px;height:84px;margin:0 auto 8px;border-radius:50%;border:2px dashed var(--line);padding:4px}
+.badge .ico{width:100%;height:100%;filter:grayscale(1);opacity:.4}
 .badge.on{color:var(--ink)}
-.badge.on i{border:0;background:var(--broom);box-shadow:inset 0 0 0 5px var(--broom),inset 0 0 0 7px var(--broom-ink);filter:none;opacity:1}
+.badge.on i{border:3px solid var(--broom);padding:2px}.badge.on .ico{filter:none;opacity:1}
 .badge small{font-weight:400}
 
 .warn{border:2px solid var(--wet);border-radius:16px;padding:18px;margin:8px 0 12px}
@@ -141,11 +144,11 @@ const MOUNT=["Januar","Februar","Mäerz","Abrëll","Mee","Juni","Juli","August",
 const DEEG=["Sonndeg","Méindeg","Dënschdeg","Mëttwoch","Donneschdeg","Freideg","Samschdeg"];
 const DRINKS=[
  // id, numm, emoji, ml, % vol, kcal, €
- ["beier","Béier (33 cl)","🍺",330,4.8,140,3.5],
- ["wain","Wäin (12,5 cl)","🍷",125,12.5,105,5],
- ["cremant","Crémant (10 cl)","🥂",100,12,85,6],
- ["schnaps","Drëpp (4 cl)","🥃",40,40,90,4],
- ["cocktail","Cocktail","🍹",200,12,220,10]];
+ ["beier","Béier (33 cl)","beier",330,4.8,140,3.5],
+ ["wain","Wäin (12,5 cl)","wain",125,12.5,105,5],
+ ["cremant","Crémant (10 cl)","cremant",100,12,85,6],
+ ["schnaps","Drëpp (4 cl)","schnaps",40,40,90,4],
+ ["cocktail","Cocktail","cocktail",200,12,220,10]];
 const TIPPS=[
 "Schreif op, firwat s du matméchs, a kuck um Enn nach eng Kéier drop.",
 "Frô een, ob e matmécht. Zu zwee mécht et méi Spaass.",
@@ -179,10 +182,11 @@ const TIPPS=[
 "Plang, wéi s du däi Januar ouni Alkohol feiers.",
 "Leschten Dag. Bravo! Huel dir Zäit, fir zréckzekucken."];
 const BADGES=[
- ["🌱","Éischten Dag",s=>s.dry>=1],["🔥","3 Deeg no-enaner",s=>s.best>=3],["⭐","Eng Woch no-enaner",s=>s.best>=7],
- ["🌗","Hallwe Mount",s=>s.half],["🏔️","21 Deeg ouni Alkohol",s=>s.dry>=21],["🏆","Ganze Mount",s=>s.full],
- ["🎉","Éischte Weekend",s=>s.weekend],["💶","100 € gespuert",s=>s.money>=100],["✍️","10 Notizen",s=>s.notes>=10]];
+ ["first","Éischten Dag",s=>s.dry>=1],["three","3 Deeg no-enaner",s=>s.best>=3],["week","Eng Woch no-enaner",s=>s.best>=7],
+ ["half","Hallwe Mount",s=>s.half],["days21","21 Deeg ouni Alkohol",s=>s.dry>=21],["month","Ganze Mount",s=>s.full],
+ ["weekend","Éischte Weekend",s=>s.weekend],["money","100 € gespuert",s=>s.money>=100],["notes","10 Notizen",s=>s.notes>=10]];
 
+const ico=n=>`<img class="ico" src="img/ico/${n}.webp" alt="" width="192" height="192">`;
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -321,7 +325,7 @@ kal(){
 },
 rechner(){
  return`<h1>Eenheete-Rechner</h1><div class="card"><p class="mute">Wéi vill ass an der Ronn? 1 Eenheet = 10 g reinen Alkohol.</p>
- ${DRINKS.map(d=>`<div class="drink"><span>${d[2]} ${d[1]}<br><small class="mute">${d[4]} % · ${units(d[3],d[4]).toFixed(1)} Eenheeten</small></span><button data-calc="${d[0]}" data-n="-1" aria-label="manner ${d[1]}">−</button><output id="c-${d[0]}">${calc[d[0]]||0}</output><button data-calc="${d[0]}" data-n="1" aria-label="méi ${d[1]}">+</button></div>`).join("")}
+ ${DRINKS.map(d=>`<div class="drink"><span class="named">${ico(d[2])}<span>${d[1]}<br><small class="mute">${d[4]} % · ${units(d[3],d[4]).toFixed(1)} Eenheeten</small></span></span><button data-calc="${d[0]}" data-n="-1" aria-label="manner ${d[1]}">−</button><output id="c-${d[0]}">${calc[d[0]]||0}</output><button data-calc="${d[0]}" data-n="1" aria-label="méi ${d[1]}">+</button></div>`).join("")}
  <div class="stats">${statBox('<span id="cu">0</span>',"Eenheeten")}${statBox('<span id="ck">0</span>',"kcal")}</div></div>
  <div class="card"><h2>Wéi vill Promille?</h2><p class="mute">Grov Schätzung fir d'Glieser uewen. Gewiicht a Geschlecht bleiwen nëmmen an dësem Browser.</p>
  <div class="row"><label>Gewiicht (kg)<input id="kg" type="number" min="30" max="250" inputmode="decimal" value="${esc(body.kg)}"></label><label>Geschlecht<select id="sex">${[["","Léiwer net soen"],["f","Fra"],["m","Mann"]].map(([v,n])=>`<option value="${v}" ${body.sex===v?"selected":""}>${n}</option>`).join("")}</select></label></div>
@@ -332,7 +336,7 @@ rechner(){
 },
 badges(){
  const s=stats(),all=allStats();
- return`<h1>Badgen</h1><div class="card"><div class="badges">${BADGES.map(([i,t,f])=>{const on=f(all);return`<div class="badge ${on?"on":""}"><i>${i}</i>${t}<br><small>${on?"kritt":"nach net"}</small></div>`}).join("")}</div><p class="mute">Badgen zielen all deng Deeg, net nëmmen déi vun der Challenge.</p></div>
+ return`<h1>Badgen</h1><div class="card"><div class="badges">${BADGES.map(([i,t,f])=>{const on=f(all);return`<div class="badge ${on?"on":""}"><i>${ico(i)}</i>${t}<br><small>${on?"kritt":"nach net"}</small></div>`}).join("")}</div><p class="mute">Badgen zielen all deng Deeg, net nëmmen déi vun der Challenge.</p></div>
  <h2>Deng Challenge</h2>${statGrid(diff(parse(S.start),new Date())<0?{...s,cur:0}:s)}<div class="card" style="margin-top:12px">Längst Serie: <b>${s.best}</b> Deeg · Agedroen: <b>${s.logged}</b> Deeg<p class="mute">Suen, Kalorien an Eenheete si geschat, op Basis vun denger normaler Woch.</p></div>`;
 },
 mei(){
@@ -341,7 +345,7 @@ mei(){
  <label>Unzuel Deeg<input type="number" min="1" max="366" data-set="len" value="${S.len}"></label>
  <label>Firwat maachen ech mat?<textarea rows="2" maxlength="500" data-set="why">${esc(S.why)}</textarea></label></div>
  <div class="card"><h2>Meng normal Woch</h2><p class="mute">Wéi vill Glieser pro Woch, a wat kascht ee Glas?</p>
- ${DRINKS.map(d=>`<div class="week"><b>${d[2]} ${d[1]}</b><label>Glieser pro Woch<input id="w-${d[0]}" type="number" min="0" inputmode="numeric" data-week="${d[0]}" value="${S.week[d[0]]}"></label><label>Präis pro Glas (€)<input id="p-${d[0]}" type="number" min="0" step="0.5" inputmode="decimal" data-price="${d[0]}" value="${S.price[d[0]]}"></label></div>`).join("")}</div>
+ ${DRINKS.map(d=>`<div class="week"><b class="named">${ico(d[2])}${d[1]}</b><label>Glieser pro Woch<input id="w-${d[0]}" type="number" min="0" inputmode="numeric" data-week="${d[0]}" value="${S.week[d[0]]}"></label><label>Präis pro Glas (€)<input id="p-${d[0]}" type="number" min="0" step="0.5" inputmode="decimal" data-price="${d[0]}" value="${S.price[d[0]]}"></label></div>`).join("")}</div>
  <div class="card"><h2>Sécherung</h2><p class="mute">Zousätzlech zum Konto kanns du de Code kopéieren an als Sécherung halen. Importéiere féiert d'Donnéeë zesummen.</p>
  <textarea id="backup" rows="3" aria-label="Sécherungscode" placeholder="Code hei apechen"></textarea>
  <div class="row" style="margin-top:8px"><button id="export">Kopéieren</button><button id="import">Importéieren</button></div><p id="msg" role="status"></p>
@@ -463,7 +467,7 @@ function drawDay(){
  const d=draft;
  dlg.innerHTML=`<h2>${long(parse(d.key))}</h2>
  <div class="row"><button data-dry="1" class="${d.dry?"sel":""}" aria-pressed="${d.dry}">✅ Ouni Alkohol</button><button data-dry="0" class="${d.dry?"":"sel"}" aria-pressed="${!d.dry}">🟠 Mat Alkohol</button></div>
- ${d.dry?"":`<div style="margin-top:12px">${DRINKS.map(x=>`<div class="drink"><span>${x[2]} ${x[1]}</span><button data-add="${x[0]}" data-n="-1" aria-label="manner ${x[1]}">−</button><output>${d.drinks[x[0]]||0}</output><button data-add="${x[0]}" data-n="1" aria-label="méi ${x[1]}">+</button></div>`).join("")}
+ ${d.dry?"":`<div style="margin-top:12px">${DRINKS.map(x=>`<div class="drink"><span class="named">${ico(x[2])}${x[1]}</span><button data-add="${x[0]}" data-n="-1" aria-label="manner ${x[1]}">−</button><output>${d.drinks[x[0]]||0}</output><button data-add="${x[0]}" data-n="1" aria-label="méi ${x[1]}">+</button></div>`).join("")}
  <p class="mute">${DRINKS.reduce((t,x)=>t+(d.drinks[x[0]]||0)*units(x[3],x[4]),0).toFixed(1)} Eenheeten</p></div>`}
  <p>Wéi fills du dech?</p><div class="moods">${["😞","😕","😐","🙂","😄"].map((m,i)=>`<button data-mood="${i+1}" class="${d.mood===i+1?"sel":""}" aria-label="Stëmmung ${i+1} vu 5" aria-pressed="${d.mood===i+1}">${m}</button>`).join("")}</div>
  <label style="margin-top:12px">Notiz<textarea id="note" rows="2" maxlength="500">${esc(d.note)}</textarea></label>
