@@ -61,10 +61,10 @@ h1+.card{border-top:0;padding-top:0}
 .hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%;filter:var(--art)}
 .mist{position:absolute;inset:0;pointer-events:none;opacity:var(--fog);transition:opacity 1.8s ease-out;
 background:radial-gradient(70% 16% at 22% 52%,var(--sky) 30%,transparent),radial-gradient(80% 18% at 80% 66%,var(--sky) 25%,transparent),radial-gradient(90% 14% at 45% 84%,var(--sky) 10%,transparent),linear-gradient(color-mix(in srgb,var(--sky) 20%,transparent) 20%,color-mix(in srgb,var(--sky) 88%,transparent) 48%,color-mix(in srgb,var(--sky) 45%,transparent))}
-.hero::after{content:"";position:absolute;inset:0 0 58%;background:linear-gradient(var(--dusk) 15%,transparent);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0 0 58%;background:linear-gradient(color-mix(in srgb,var(--sky) 80%,transparent) 35%,transparent);pointer-events:none}
 .hero h1{z-index:1;position:absolute;left:20px;right:20px;top:calc(22px + env(safe-area-inset-top));margin:0;font-size:clamp(2.4rem,12vw,3.5rem)}
 .count{position:relative;margin:-30px -20px 0;padding:12px 20px 14px;background:var(--bg);border-radius:28px 28px 0 0;display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}
-.big{font:800 4.8rem/1 var(--display);color:var(--acc)}
+.big{font:800 4.8rem/1 var(--display);color:var(--acc);min-width:.55em;text-align:center}
 .count>div:nth-child(2){flex:1;min-width:9em;font-size:1.2rem;line-height:1.25}
 .trail{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}
 .trail i{flex:1 0 5px;max-width:12px;height:22px;border-radius:6px;background:var(--soft)}
@@ -137,13 +137,22 @@ dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);width:m
 dialog::backdrop{background:#07181699}
 .actions{position:sticky;bottom:-22px;background:var(--bg);padding:10px 0 22px;margin-bottom:-22px}
 #toast{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));width:max-content;max-width:92vw;display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;background:var(--ink);color:var(--bg)}
-#toast:empty{display:none}#toast button{color:inherit;border-color:currentColor}
+#toast:empty{display:none}#toast .ico{width:40px;height:40px}#toast button{color:inherit;border-color:currentColor}
 .cal button.hasnote{position:relative}.cal .hasnote::before{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:currentColor}
 button.entry{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;font-weight:400}
 .entry span{flex:1;min-width:0;overflow-wrap:anywhere}.entry b{display:block}
 .orb{width:100px;height:100px;border-radius:50%;background:var(--broom);box-shadow:0 0 0 14px color-mix(in srgb,var(--broom) 30%,transparent),0 0 0 28px color-mix(in srgb,var(--broom) 14%,transparent);margin:62px auto;transition:transform 4s ease-in-out}
 @media (min-width:600px){.hero,.hero:first-child{margin:0 -20px;border-radius:28px 28px 0 0}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Beweegung: kuerz a roueg, just wou se eppes erklärt */
+button{transition:transform .12s ease-out}button:active:not(:disabled){transform:scale(.96)}
+dialog{opacity:0;transform:translateY(16px);transition:opacity .16s ease-in,transform .16s ease-in,overlay .16s allow-discrete,display .16s allow-discrete}
+dialog[open]{opacity:1;transform:none;transition-duration:.32s;transition-timing-function:cubic-bezier(.16,1,.3,1)}
+@starting-style{dialog[open]{opacity:0;transform:translateY(32px)}}
+@media (prefers-reduced-motion:reduce){
+button{transition:none}button:active:not(:disabled){transform:none}
+dialog,dialog[open]{transform:none!important}
+.orb{transform:none!important;transition:opacity 4s ease-in-out}
+}
 </style>
 </head>
 <body>
@@ -228,8 +237,8 @@ const earned=()=>{const all=allStats();return BADGES.flatMap(g=>g[1]).filter(([i
 // Nom Androen: soen, wann e Badge dobäikomm ass
 function celebrate(change){
  const had=new Set(earned().map(b=>b[0]));change();
- const neu=earned().filter(b=>!had.has(b[0])).map(b=>b[1].replace(/&shy;/g,""));
- if(neu.length)toast(`${neu.length===1?"Neie Badge":"Nei Badgen"}: ${neu.join(", ")}`,null,6000);
+ const fresh=earned().filter(b=>!had.has(b[0])),neu=fresh.map(b=>b[1].replace(/&shy;/g,""));
+ if(neu.length)toast(`${neu.length===1?"Neie Badge":"Nei Badgen"}: ${neu.join(", ")}`,null,6000,fresh[0][0]);
 }
 const ico=n=>`<img class="ico" src="img/ico/${n}.webp" alt="" width="192" height="192">`;
 const $=id=>document.getElementById(id);
@@ -541,7 +550,25 @@ function updCalc(){
  const ml=Math.max(0,+$("ml").value||0),p=Math.max(0,Math.min(100,+$("pct").value||0));
  $("own").textContent="= "+dec(units(ml,p))+" Eenheeten ("+(units(ml,p)*10).toFixed(0)+" g Alkohol)";
 }
-let lastFog=1;
+let lastFog=1,shown=null;
+// Manner Beweegung gewënscht: da bleift nëmmen dat Verblaassen
+const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function move(el,frames,ms,opts){
+ if(!el?.animate)return;
+ if(calm()){frames=frames.map(({transform,translate,...f})=>f);if(!frames.some(f=>"opacity"in f))return}
+ el.animate(frames,{duration:ms,easing:"cubic-bezier(.16,1,.3,1)",...opts});
+}
+const pop=el=>move(el,[{transform:"scale(1.45)"},{transform:"none"}],240);
+const slide=(el,dir)=>move(el,[{transform:`translateX(${dir*32}px)`,opacity:0},{transform:"none",opacity:1}],300);
+const fadeIn=el=>move(el,[{opacity:0},{opacity:1}],220);
+// Den Haaptmoment: den Niwwel geet op, den Dag vun haut wiisst an d'Zuel kënnt no
+function lift(){
+ const q=c=>$("app").querySelector(c);
+ move(q(".mist"),[{transform:"none",easing:"ease-in-out"},{transform:"translateY(16%) scale(1.18)",opacity:.12,offset:.45,easing:"ease-in-out"},{transform:"none"}],1600,{easing:"linear"});
+ move(q(".big"),[{transform:"translateY(.3em)",opacity:.35},{transform:"none",opacity:1}],600);
+ move(q(".trail .now"),[{transform:"none",easing:"ease-out"},{transform:"scaleY(1.6)",offset:.45,easing:"ease-in-out"},{transform:"none"}],700,{delay:200,easing:"linear"});
+ move(q(".checkin p"),[{transform:"translateY(10px)",opacity:0},{transform:"none",opacity:1}],400,{delay:120,fill:"backwards"});
+}
 const sig=el=>el.id?"#"+el.id:el.tagName+JSON.stringify(el.dataset);
 function keepFocus(draw){
  const a=document.activeElement,key=a&&a!==document.body?sig(a):null,root=key&&a.closest("#app,#nav,#dlg");
@@ -555,12 +582,17 @@ function paint(){
  const h=$("app").querySelector(".hero");
  if(h){const to=+h.dataset.fog;h.style.setProperty("--fog",lastFog);h.offsetWidth;h.style.setProperty("--fog",to);lastFog=to}
  updCalc();
+ if(shown&&shown!==view){fadeIn($("app"));move($("nav").querySelector("[aria-current] svg"),[{transform:"scaleX(.55)"},{transform:"none"}],260)}
+ shown=view;
 }
 
 const dlg=$("dlg");let draft=null,timer=null,toastTimer=null,undo=null;const drafts={};
-function toast(text,back,ms){
+function toast(text,back,ms,pic){
+ const fresh=!$("toast").textContent;
  clearTimeout(toastTimer);undo=back||null;
- $("toast").innerHTML=esc(text)+(back?'<button data-undo>Zeréckhuelen</button>':"");
+ $("toast").innerHTML=(pic?ico(pic):"")+"<span>"+esc(text)+"</span>"+(back?'<button data-undo>Zeréckhuelen</button>':"");
+ if(fresh)move($("toast"),[{opacity:0,translate:"0 14px"},{opacity:1,translate:"0 0"}],260);
+ if(pic)move($("toast").querySelector(".ico"),[{transform:"scale(.6) rotate(-20deg)",opacity:0,easing:"ease-out"},{transform:"scale(1.25)",opacity:1,offset:.55,easing:"ease-in-out"},{transform:"none"}],700,{delay:150,fill:"backwards",easing:"linear"});
  toastTimer=setTimeout(()=>$("toast").textContent="",ms||(back?8000:2500));
 }
 const label=()=>{const h=dlg.querySelector("h2");if(h){h.id=h.id||"dt";dlg.setAttribute("aria-labelledby",h.id)}};
@@ -598,7 +630,7 @@ function breathe(){
  const step=()=>{
   if(t>=64){clearInterval(timer);$("bt").textContent="Gutt gemaach";$("bs").textContent="Drénk elo e Glas Waasser.";return}
   const inn=t%8<4;show($("bt"),inn?"Otem an…":"Otem aus…");
-  $("orb").style.transform=`scale(${inn?1.35:.8})`;$("bs").textContent=(64-t)+" Sekonnen";t++;
+  $("orb").style.transform=`scale(${inn?1.35:.8})`;$("orb").style.opacity=calm()&&!inn?".45":"1";$("bs").textContent=(64-t)+" Sekonnen";t++;
  };
  step();timer=setInterval(step,1000);
 }
@@ -629,19 +661,19 @@ document.addEventListener("click",ev=>{
  const b=ev.target.closest("button");if(!b||b.disabled)return;const a=b.dataset;
  if(a.acc)account(a.acc,b);
  else if(a.go)go(a.go);
- else if(a.quick)celebrate(()=>{setDay(a.quick,{dry:true,mood:0,note:"",drinks:{}});save();render()});
+ else if(a.quick){celebrate(()=>{setDay(a.quick,{dry:true,mood:0,note:"",drinks:{}});save();render()});lift()}
  else if(a.day)openDay(a.day,a.wet);
- else if(a.span){span=a.span;render()}
- else if(a.year){year+=+a.year;render()}
+ else if(a.span){if(span!==a.span){span=a.span;render();fadeIn($("app").querySelector(".seg+.card"))}}
+ else if(a.year){year+=+a.year;render();$("app").querySelectorAll(".mon").forEach(el=>slide(el,+a.year))}
  else if(a.open){const[y,m]=a.open.split("-").map(Number);month=new Date(y,m,1);span="mount";go("kal")}
- else if(a.month){month=new Date(month.getFullYear(),month.getMonth()+ +a.month,1);render()}
- else if(a.calc){calc[a.calc]=Math.max(0,(calc[a.calc]||0)+ +a.n);updCalc()}
+ else if(a.month){month=new Date(month.getFullYear(),month.getMonth()+ +a.month,1);render();slide($("app").querySelector(".cal"),+a.month)}
+ else if(a.calc){calc[a.calc]=Math.max(0,(calc[a.calc]||0)+ +a.n);updCalc();pop($("c-"+a.calc))}
  else if("mine"in a){const ml=Math.max(0,+$("ml").value||0),pc=Math.max(0,Math.min(100,+$("pct").value||0));calc.mine=(calc.mine||0)+units(ml,pc);updCalc();toast("Derbäigerechent")}
  else if("clear"in a){for(const k in calc)delete calc[k];updCalc()}
  else if(a.dry!==undefined){draft.dry=a.dry==="1";drawDay()}
- else if(a.add){draft.drinks[a.add]=Math.max(0,(draft.drinks[a.add]||0)+ +a.n);drawDay()}
- else if(a.mood){draft.mood=draft.mood===+a.mood?0:+a.mood;drawDay()}
- else if("save"in a){const{key,...e}=draft;if(e.dry)e.drinks={};delete drafts[key];draft=null;dlg.close();celebrate(()=>{setDay(key,e);save();render()})}
+ else if(a.add){draft.drinks[a.add]=Math.max(0,(draft.drinks[a.add]||0)+ +a.n);drawDay();pop(dlg.querySelector(`[data-add="${a.add}"]`).parentElement.querySelector("output"))}
+ else if(a.mood){draft.mood=draft.mood===+a.mood?0:+a.mood;drawDay();if(draft.mood)pop(dlg.querySelector(`[data-mood="${draft.mood}"] .ico`))}
+ else if("save"in a){const{key,...e}=draft;if(e.dry)e.drinks={};delete drafts[key];draft=null;dlg.close();const newDry=e.dry&&!S.days[key]?.dry&&view==="haut";celebrate(()=>{setDay(key,e);save();render()});if(newDry)lift()}
  else if("del"in a){const key=draft.key,old=S.days[key];delDay(key);delete drafts[key];draft=null;save();dlg.close();render();toast("Dag geläscht",()=>{setDay(key,old);save();render()})}
  else if("discard"in a){delete drafts[draft.key];draft=entryOf(draft.key);drawDay()}
  else if("undo"in a){const f=undo;$("toast").textContent="";undo=null;f?.()}
