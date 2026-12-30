@@ -13,10 +13,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,700;0,800;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* "Kloere Kapp": the Éislek in the morning. The mist over it (--fog) thins with every dry day. */
-:root{--bg:#e9ede3;--card:#f8f9f1;--ink:#12302b;--mute:#48615a;--line:#c6d1c3;--acc:#1f5f62;--acc-ink:#fff;--soft:#d8e5d9;--dry:#1f5f62;--dry-ink:#fff;--wet:#c4664c;--wet-bg:#f2d5c9;--wet-ink:#6b2310;--feature:#153f3a;--feature-ink:#f3f2dc;--sky:#f3f2dc;--dusk:transparent;--art:none;color-scheme:light;--broom:#f4c11f;--broom-ink:#2b2200;
---display:"Alegreya",Georgia,serif;--body:"Alegreya Sans",system-ui,-apple-system,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1b19;--card:#162a27;--ink:#e8efe2;--mute:#a3b8ae;--line:#2c443f;--acc:#8ecbbd;--acc-ink:#07201d;--soft:#213f39;--dry:#8ecbbd;--dry-ink:#07201d;--wet:#e08a6f;--wet-bg:#56291d;--wet-ink:#ffd0c0;--feature:#1d3b36;--feature-ink:#f3f2dc;--sky:#132a2e;--dusk:#132a2e;--art:brightness(.5) saturate(.85);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0d1b19;--card:#162a27;--ink:#e8efe2;--mute:#a3b8ae;--line:#2c443f;--acc:#8ecbbd;--acc-ink:#07201d;--soft:#213f39;--dry:#8ecbbd;--dry-ink:#07201d;--wet:#e08a6f;--wet-bg:#56291d;--wet-ink:#ffd0c0;--feature:#1d3b36;--feature-ink:#f3f2dc;--sky:#132a2e;--dusk:#132a2e;--art:brightness(.5) saturate(.85);color-scheme:dark}
+:root{--bg:#e9ede3;--card:#f8f9f1;--ink:#12302b;--mute:#48615a;--line:#c6d1c3;--acc:#1f5f62;--acc-ink:#fff;--soft:#d8e5d9;--dry:#1f5f62;--dry-ink:#fff;--wet:#f4c11f;--wet-ink:#2b2200;--feature:#153f3a;--feature-ink:#f3f2dc;--sky:#f3f2dc;--dusk:transparent;--art:none;color-scheme:light;--broom:#f4c11f;--broom-ink:#2b2200;
+--drop:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M6 0C6 0 0 7 0 10.5a6 5.5 0 0 0 12 0C12 7 6 0 6 0z'/%3E%3C/svg%3E");--display:"Alegreya",Georgia,serif;--body:"Alegreya Sans",system-ui,-apple-system,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1b19;--card:#162a27;--ink:#e8efe2;--mute:#a3b8ae;--line:#2c443f;--acc:#8ecbbd;--acc-ink:#07201d;--soft:#213f39;--dry:#8ecbbd;--dry-ink:#07201d;--wet:#e9b824;--wet-ink:#2b2200;--feature:#1d3b36;--feature-ink:#f3f2dc;--sky:#132a2e;--dusk:#132a2e;--art:brightness(.5) saturate(.85);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1b19;--card:#162a27;--ink:#e8efe2;--mute:#a3b8ae;--line:#2c443f;--acc:#8ecbbd;--acc-ink:#07201d;--soft:#213f39;--dry:#8ecbbd;--dry-ink:#07201d;--wet:#e9b824;--wet-ink:#2b2200;--feature:#1d3b36;--feature-ink:#f3f2dc;--sky:#132a2e;--dusk:#132a2e;--art:brightness(.5) saturate(.85);color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--body);padding-bottom:calc(92px + env(safe-area-inset-bottom));font-variant-numeric:lining-nums tabular-nums}
 main{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 20px 0}
@@ -64,8 +64,8 @@ background:radial-gradient(70% 16% at 22% 52%,var(--sky) 30%,transparent),radial
 .trail{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}
 .trail i{flex:1 0 5px;max-width:12px;height:22px;border-radius:6px;background:var(--soft)}
 .trail i.dry{background:var(--dry)}
-.trail i.wet{background:repeating-linear-gradient(135deg,var(--wet) 0 3px,var(--wet-bg) 3px 6px)}
-.trail i.now{position:relative;z-index:1;margin:0 3px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--broom)}
+.trail i.wet{background:var(--wet)}
+.trail i.now{position:relative;z-index:1;margin:0 3px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .lift{flex:0 0 100%;margin:10px 0 0}
 .why{margin:0 0 18px;font:italic 500 1.3rem/1.35 var(--display)}
 
@@ -85,10 +85,12 @@ h1+.stats,.card+.stats{margin-bottom:12px}
 .cal button{padding:0;min-height:0;aspect-ratio:1;border-radius:11px;border-color:transparent;background:var(--card)}
 .cal button:disabled{background:transparent}
 .cal .dry{background:var(--dry);color:var(--dry-ink)}
-.cal .wet,.key.wet{background:repeating-linear-gradient(135deg,var(--wet-bg) 0 5px,color-mix(in srgb,var(--wet) 45%,var(--wet-bg)) 5px 8px);color:var(--wet-ink)}
+.cal .wet,.key.wet{background:var(--wet);color:var(--wet-ink)}
+.cal .wet::after,.key.wet::after{content:"";display:block;width:9px;height:12px;margin:1px auto 0;background:var(--wet-ink);-webkit-mask:var(--drop) center/contain no-repeat;mask:var(--drop) center/contain no-repeat}
 .cal .wet{border-color:var(--wet)}
-.cal .today{outline:3px solid var(--broom);outline-offset:1px}
+.cal .today{outline:3px solid var(--ink);outline-offset:1px}
 .key{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;background:var(--dry)}
+.key.wet{width:16px;height:16px;vertical-align:-3px}.key.wet::after{width:8px;height:11px;margin-top:2px}
 
 button.mon{display:grid;grid-template-columns:minmax(min-content,5.4em) minmax(31px,1fr) minmax(3.4em,max-content);gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;font-weight:500}
 .mon small{text-align:right;color:var(--mute)}
@@ -117,8 +119,7 @@ button.mon{display:grid;grid-template-columns:minmax(min-content,5.4em) minmax(3
 .or{text-align:center;color:var(--mute);margin:10px 0;font-size:.95rem}.acc input{margin-bottom:8px}.acc .wide{width:100%}.link{border:0;padding:8px 0;text-decoration:underline;color:var(--mute)}
 #sync{min-height:1.2em}
 #bac b{display:block;font:800 2rem/1.2 var(--display);color:var(--ink)}
-.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.moods button{padding:10px 0}
-.face{display:block;width:28px;height:28px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.moods button{padding:5px}.moods .ico{width:100%;height:auto;max-width:48px;aspect-ratio:1;margin:auto}
 
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 nav button{overflow:hidden;border:0;flex:1;min-width:0;max-width:90px;font-size:.8rem;font-weight:500;color:var(--mute);padding:4px 0}
@@ -188,9 +189,6 @@ const BADGES=[
  ["weekend","Éischte Weekend",s=>s.weekend],["money","100 € gespuert",s=>s.money>=100],["notes","10 Notizen",s=>s.notes>=10]];
 
 const ico=n=>`<img class="ico" src="img/ico/${n}.webp" alt="" width="192" height="192">`;
-// Stëmmung: fënnef gezeechent Gesiichter, vu schlecht bis gutt
-const MOUTHS=["M8 17q4-5 8 0","M8.5 16q3.5-2.5 7 0","M8.5 15.5h7","M8.5 14.5q3.5 3 7 0","M7.5 13.5q4.5 7 9 0z"];
-const face=m=>`<svg class="face" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9.5v.01M15 9.5v.01M${m.slice(1)}"/></svg>`;
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -473,7 +471,7 @@ function drawDay(){
  <div class="row"><button data-dry="1" class="${d.dry?"sel":""}" aria-pressed="${d.dry}"><i class="key" aria-hidden="true"></i>Ouni Alkohol</button><button data-dry="0" class="${d.dry?"":"sel"}" aria-pressed="${!d.dry}"><i class="key wet" aria-hidden="true"></i>Mat Alkohol</button></div>
  ${d.dry?"":`<div style="margin-top:12px">${DRINKS.map(x=>`<div class="drink"><span class="named">${ico(x[2])}${x[1]}</span><button data-add="${x[0]}" data-n="-1" aria-label="manner ${x[1]}">−</button><output>${d.drinks[x[0]]||0}</output><button data-add="${x[0]}" data-n="1" aria-label="méi ${x[1]}">+</button></div>`).join("")}
  <p class="mute">${DRINKS.reduce((t,x)=>t+(d.drinks[x[0]]||0)*units(x[3],x[4]),0).toFixed(1)} Eenheeten</p></div>`}
- <p>Wéi fills du dech?</p><div class="moods">${MOUTHS.map((m,i)=>`<button data-mood="${i+1}" class="${d.mood===i+1?"sel":""}" aria-label="Stëmmung ${i+1} vu 5" aria-pressed="${d.mood===i+1}">${face(m)}</button>`).join("")}</div>
+ <p>Wéi fills du dech?</p><div class="moods">${[1,2,3,4,5].map((m,i)=>`<button data-mood="${i+1}" class="${d.mood===i+1?"sel":""}" aria-label="Stëmmung ${i+1} vu 5" aria-pressed="${d.mood===i+1}">${ico("mood"+m)}</button>`).join("")}</div>
  <label style="margin-top:12px">Notiz<textarea id="note" rows="2" maxlength="500">${esc(d.note)}</textarea></label>
  <div class="row"><button data-close>Ofbriechen</button>${S.days[d.key]?"<button data-del>Läschen</button>":""}<button class="pri" data-save>Späicheren</button></div>`;
 }
