@@ -1,6 +1,6 @@
 // Offline support. Own files: network first. Libraries and fonts: cache first.
-const CACHE = 'kloere-kapp-v7';
-const SHELL = ['./', './index.html', './firebase-config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './img/dall.webp',
+const CACHE = 'kloere-kapp-v8';
+const SHELL = ['./', './index.html', './firebase-config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './img/dall.webp', './snd/checkin.mp3', './snd/badge.mp3', './snd/ambient.mp3',
   ...['beier','wain','cremant','schnaps','cocktail','first','three','week','half','days21','month','weekend','money','notes','mood1','mood2','mood3','mood4','mood5','row14','row30','row60','row100','d50','d100','d200','d365','months3','spring','summer','autumn','winter','natday','silvester','weekends10','money500','money1000'].map(n => `./img/ico/${n}.webp`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

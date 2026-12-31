@@ -241,6 +241,7 @@ function celebrate(change){
  const had=new Set(earned().map(b=>b[0]));change();
  const fresh=earned().filter(b=>!had.has(b[0])),neu=fresh.map(b=>b[1].replace(/&shy;/g,""));
  if(neu.length)toast(`${neu.length===1?"Neie Badge":"Nei Badgen"}: ${neu.join(", ")}`,null,6000,fresh[0][0]);
+ if(neu.length)play("badge",.9);
 }
 const ico=n=>`<img class="ico" src="img/ico/${n}.webp" alt="" width="192" height="192">`;
 const $=id=>document.getElementById(id);
@@ -423,6 +424,7 @@ mei(){
  <label>Firwat maachen ech mat?<textarea rows="2" maxlength="500" data-set="why">${esc(S.why)}</textarea></label></div>
  <div class="card"><h2>Meng normal Woch</h2><p class="mute">Wéi vill Glieser pro Woch, a wat kascht ee Glas?</p>
  ${DRINKS.map(d=>`<div class="week"><b class="named">${ico(d[2])}${d[1]}</b><label>Glieser pro Woch<input id="w-${d[0]}" type="number" min="0" inputmode="numeric" data-week="${d[0]}" value="${S.week[d[0]]}"></label><label>Präis pro Glas (€)<input id="p-${d[0]}" type="number" min="0" step="0.5" inputmode="decimal" data-price="${d[0]}" value="${S.price[d[0]]}"></label></div>`).join("")}</div>
+ <div class="card"><h2>Toun</h2><p class="mute">Roueg Musek beim Opmaachen a kuerz Téin beim Androen.</p><button data-sound aria-pressed="${sound}">${sound?"Toun ausmaachen":"Toun umaachen"}</button></div>
  <div class="card"><h2>Sécherung</h2><p class="mute">Zousätzlech zum Konto kanns du de Code kopéieren an als Sécherung halen. Importéiere féiert d'Donnéeë zesummen, wat méi nei ass, bleift.</p>
  <textarea id="backup" rows="3" aria-label="Sécherungscode" placeholder="Code hei apechen"></textarea>
  <div class="row" style="margin-top:8px"><button id="export">Kopéieren</button><button id="import">Importéieren</button></div><p id="msg" role="status"></p>
@@ -446,6 +448,28 @@ function startHint(){
 // All Dag en anere Saz, deeselwechten de ganzen Dag
 const PRAISE=["Haut ass en Dag ouni Alkohol. Flott!","Haut ouni Alkohol. Gutt gemaach!","En Dag ouni Alkohol méi. Super!","Kloere Kapp haut. Weider esou!","Haut bleift de Kapp kloer. Schéin!","Nees en Dag ouni. Dat leeft!","Haut ouni. Muer freet sech scho mat.","Flott Saach: haut keen Alkohol.","Den Niwwel verzitt sech. Gutt esou!","Haut war Waasserzäit. Prost!","Ouni Alkohol haut. Daumen erop!","Dësen Dag zielt. Bravo!","E kloren Dag am Kalenner. Prima!","Haut ouni Alkohol. Däi Schlof seet Merci.","Tipptopp: haut ouni Alkohol.","Haut näischt gedronk. Ganz staark!","E roueg, kloren Dag. Genéiss en.","Haut ouni. Sou einfach kann et sinn.","Schéinen Dag ouni Alkohol. Chapeau!","Haut ouni Alkohol. Du kanns frou sinn!"];
 const praise=key=>PRAISE[Math.round(parse(key)/864e5)%PRAISE.length];
+// Toun: roueg Musek beim éischten Tippen a kuerz Téin. Aus gëtt am „Méi“ gemaach (nëmmen an dësem Browser).
+const SOUND="kloere-kapp-toun";let sound=true;try{sound=localStorage.getItem(SOUND)!=="aus"}catch(e){}
+let ac=null,music=null,greeted=false;const clips={};
+const clip=n=>clips[n]||=fetch(`snd/${n}.mp3`).then(r=>r.arrayBuffer()).then(d=>ac.decodeAudioData(d));
+async function play(n,wait=0){
+ if(!sound||!ac)return null;
+ try{const b=await clip(n);if(!sound||document.hidden)return null;const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(ac.currentTime+wait);return s}catch(e){delete clips[n];return null}
+}
+// De Browser léisst Toun eréischt nom éischten Tippen zou
+function wake(){
+ const C=window.AudioContext||window.webkitAudioContext;if(!sound||!C)return;
+ if(!ac){try{navigator.audioSession.type="ambient"}catch(e){}ac=new C()}
+ if(ac.state!=="running")ac.resume().catch(()=>{});
+ if(!greeted){greeted=true;play("ambient").then(s=>music=s)}
+}
+for(const t of["touchend","click","keydown"])document.addEventListener(t,wake,{capture:true,passive:true});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&ac)ac.suspend().catch(()=>{})});
+function setSound(on){
+ sound=on;try{localStorage.setItem(SOUND,on?"un":"aus")}catch(e){}
+ if(on){wake();play("checkin")}else{music?.stop();music=null;ac?.suspend().catch(()=>{})}
+ render();
+}
 const NAV=[
  ["haut","Haut","M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"],
  ["kal","Kalenner","M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M3 10h18M8 3v4M16 3v4"],
@@ -592,7 +616,7 @@ function mist(){
 // Den Haaptmoment: den Niwwel geet op, den Dag vun haut wiisst an d'Zuel kënnt no
 function lift(){
  const q=c=>$("app").querySelector(c);
- lifted=performance.now();mist();
+ lifted=performance.now();mist();play("checkin");
  move(q(".big"),[{transform:"translateY(.3em)",opacity:.35},{transform:"none",opacity:1}],600);
  move(q(".trail .now"),[{transform:"none",easing:"ease-out"},{transform:"scaleY(1.6)",offset:.45,easing:"ease-in-out"},{transform:"none"}],700,{delay:200,easing:"linear"});
  move(q(".checkin p"),[{transform:"translateY(10px)",opacity:0},{transform:"none",opacity:1}],400,{delay:120,fill:"backwards"});
@@ -707,6 +731,7 @@ document.addEventListener("click",ev=>{
  else if("undo"in a){const f=undo;$("toast").textContent="";undo=null;f?.()}
  else if(b.id==="rejoin"){S.start=(new Date().getFullYear()+1)+"-01-01";S.setT=Date.now();save();render()}
  else if("hint"in a){hinted=true;try{localStorage.setItem(HINT,"1")}catch(e){}render()}
+ else if("sound"in a)setSound(!sound);
  else if("close"in a)shut();
  else if(b.id==="breathe")breathe();
  else if(b.id==="export"){const t=$("backup");t.value=JSON.stringify(S);t.select();
