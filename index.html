@@ -424,7 +424,7 @@ mei(){
  <label>Firwat maachen ech mat?<textarea rows="2" maxlength="500" data-set="why">${esc(S.why)}</textarea></label></div>
  <div class="card"><h2>Meng normal Woch</h2><p class="mute">Wéi vill Glieser pro Woch, a wat kascht ee Glas?</p>
  ${DRINKS.map(d=>`<div class="week"><b class="named">${ico(d[2])}${d[1]}</b><label>Glieser pro Woch<input id="w-${d[0]}" type="number" min="0" inputmode="numeric" data-week="${d[0]}" value="${S.week[d[0]]}"></label><label>Präis pro Glas (€)<input id="p-${d[0]}" type="number" min="0" step="0.5" inputmode="decimal" data-price="${d[0]}" value="${S.price[d[0]]}"></label></div>`).join("")}</div>
- <div class="card"><h2>Toun</h2><p class="mute">Roueg Musek beim Opmaachen a kuerz Téin beim Androen.</p><button data-sound aria-pressed="${sound}">${sound?"Toun ausmaachen":"Toun umaachen"}</button></div>
+ <div class="card"><h2>Toun</h2><p class="mute">Roueg Musek beim Ootmen a kuerz Téin beim Androen.</p><button data-sound aria-pressed="${sound}">${sound?"Toun ausmaachen":"Toun umaachen"}</button></div>
  <div class="card"><h2>Sécherung</h2><p class="mute">Zousätzlech zum Konto kanns du de Code kopéieren an als Sécherung halen. Importéiere féiert d'Donnéeë zesummen, wat méi nei ass, bleift.</p>
  <textarea id="backup" rows="3" aria-label="Sécherungscode" placeholder="Code hei apechen"></textarea>
  <div class="row" style="margin-top:8px"><button id="export">Kopéieren</button><button id="import">Importéieren</button></div><p id="msg" role="status"></p>
@@ -448,26 +448,28 @@ function startHint(){
 // All Dag en anere Saz, deeselwechten de ganzen Dag
 const PRAISE=["Schéin, haut bass de ouni Alkohol auskomm.","Gutt gemaach, dat war et fir haut.","Nach een dobäi. Weider esou!","Haut näischt gedronk? Staark!","Muer de Moie wäerts de frou sinn.","Dat leeft jo gutt bei dir.","Kuck, et geet och ouni.","Den Niwwel ass erëm e bësse méi dënn.","Haut war et Waasser. Och gutt!","Daumen erop vun eis.","Dësen Dag zielt mat.","Däi Kapp bleift haut kloer.","Keen Drama, just en Dag ouni Alkohol.","Dat hues de gutt hikritt.","Respekt, dat war eng gutt Entscheedung.","E rouegen Owend ass och eppes Schéines.","Sou einfach kann et sinn.","Chapeau fir haut!","Du däerfs roueg e bësse stolz sinn.","Haut ouni. Tipptopp!"];
 const praise=key=>PRAISE[Math.round(parse(key)/864e5)%PRAISE.length];
-// Toun: roueg Musek beim éischten Tippen a kuerz Téin. Aus gëtt am „Méi“ gemaach (nëmmen an dësem Browser).
+// Toun: roueg Musek beim Ootmen a kuerz Téin. Aus gëtt am „Méi“ gemaach (nëmmen an dësem Browser).
 const SOUND="kloere-kapp-toun";let sound=true;try{sound=localStorage.getItem(SOUND)!=="aus"}catch(e){}
-let ac=null,music=null,greeted=false;const clips={};
+let ac=null,music=null,tune=0;const clips={};
 const clip=n=>clips[n]||=fetch(`snd/${n}.mp3`).then(r=>r.arrayBuffer()).then(d=>ac.decodeAudioData(d));
-async function play(n,wait=0){
+async function play(n,wait=0,loop){
  if(!sound||!ac)return null;
- try{const b=await clip(n);if(!sound||document.hidden)return null;const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(ac.currentTime+wait);return s}catch(e){delete clips[n];return null}
+ try{const b=await clip(n);if(!sound||document.hidden)return null;const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);if(loop){s.loop=true;s.loopStart=.2;s.loopEnd=24.2}s.start(ac.currentTime+wait);return s}catch(e){delete clips[n];return null}
 }
+// Musek am Krees, nëmme beim Ootmen. „tune“ verhënnert, datt se no engem Zoumaache nach ufänkt.
+async function startMusic(){stopMusic();const my=tune,s=await play("ambient",0,true);if(my!==tune)s?.stop();else music=s}
+function stopMusic(){tune++;music?.stop();music=null}
 // De Browser léisst Toun eréischt nom éischten Tippen zou
 function wake(){
  const C=window.AudioContext||window.webkitAudioContext;if(!sound||!C)return;
  if(!ac){try{navigator.audioSession.type="ambient"}catch(e){}ac=new C()}
  if(ac.state!=="running")ac.resume().catch(()=>{});
- if(!greeted){greeted=true;play("ambient").then(s=>music=s)}
 }
 for(const t of["touchend","click","keydown"])document.addEventListener(t,wake,{capture:true,passive:true});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&ac)ac.suspend().catch(()=>{})});
 function setSound(on){
  sound=on;try{localStorage.setItem(SOUND,on?"un":"aus")}catch(e){}
- if(on){wake();play("checkin")}else{music?.stop();music=null;ac?.suspend().catch(()=>{})}
+ if(on){wake();play("checkin")}else{stopMusic();ac?.suspend().catch(()=>{})}
  render();
 }
 const NAV=[
@@ -680,14 +682,14 @@ function breathe(){
  openDlg();
  const show=(el,text)=>{if(el.textContent!==text)el.textContent=text};
  const step=()=>{
-  if(t>=64){clearInterval(timer);$("bt").textContent="Gutt gemaach";$("bs").textContent="Drénk elo e Glas Waasser.";return}
+  if(t>=64){clearInterval(timer);stopMusic();$("bt").textContent="Gutt gemaach";$("bs").textContent="Drénk elo e Glas Waasser.";return}
   const inn=t%8<4;show($("bt"),inn?"Otem an…":"Otem aus…");
   $("orb").style.transform=`scale(${inn?1.35:.8})`;$("orb").style.opacity=calm()&&!inn?".45":"1";$("bs").textContent=(64-t)+" Sekonnen";t++;
  };
- step();timer=setInterval(step,1000);
+ step();timer=setInterval(step,1000);startMusic();
 }
 function settle(){
- clearInterval(timer);
+ clearInterval(timer);stopMusic();
  // zougemaach ouni ze späicheren: den Entworf bleift
  if(draft){const was=entryOf(draft.key,draft.dry===false);if(JSON.stringify(was)!==JSON.stringify(draft))drafts[draft.key]=draft}
  draft=null;
