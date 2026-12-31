@@ -145,13 +145,13 @@ button.entry{display:flex;gap:10px;align-items:center;width:100%;text-align:left
 .entry span{flex:1;min-width:0;overflow-wrap:anywhere}.entry b{display:block}
 /* d'Ootempaus: den Dall iwwer de ganzen Ecran, d'Sonn geet mam Otem op an den Niwwel zitt sech zeréck */
 dialog:has(.scene){width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;overflow:hidden;background:var(--sky)}
-.scene{isolation:isolate;position:relative;height:100%;min-height:420px;overflow:hidden;text-align:center;--breath:4s cubic-bezier(.37,0,.63,1)}
+.scene{position:relative;height:100%;min-height:420px;overflow:hidden;text-align:center;--breath:4s cubic-bezier(.37,0,.63,1)}
 .scene .land,.scene .land img,.scene .mist,.scene .veil{position:absolute;inset:0;width:100%;height:100%}
 .scene .land{animation:arrive 2.4s cubic-bezier(.16,1,.3,1) both}
 .scene img{object-fit:cover;object-position:50% 45%;filter:var(--art);transition:transform var(--breath)}
 .scene .mist{opacity:.9;transform-origin:50% 40%;transition:opacity var(--breath),transform var(--breath)}
 .scene .veil{background:linear-gradient(color-mix(in srgb,var(--sky) 92%,transparent) 16%,transparent 34%,transparent 68%,color-mix(in srgb,var(--sky) 94%,transparent) 86%)}
-.sun{position:absolute;left:50%;top:36%;width:108px;height:108px;margin:-54px;border-radius:50%;background:var(--broom);transform:translateY(22px) scale(.8);transition:transform var(--breath),opacity var(--breath)}
+.sun{isolation:isolate;position:absolute;left:50%;top:36%;width:108px;height:108px;margin:-54px;border-radius:50%;background:var(--broom);transform:translateY(22px) scale(.8);transition:transform var(--breath),opacity var(--breath)}
 .sun::before,.sun::after{content:"";position:absolute;inset:-18px;border-radius:50%;background:color-mix(in srgb,var(--broom) 30%,transparent);z-index:-1;transform:scale(.8);transition:transform var(--breath),opacity var(--breath)}
 .sun::after{inset:-40px;background:color-mix(in srgb,var(--broom) 16%,transparent);transition-delay:.25s}
 .scene.in img{transform:scale(1.07)}.scene.in .mist{opacity:.2;transform:translateY(14%) scale(1.2)}
@@ -172,7 +172,7 @@ dialog[open]:has(.scene){transition-duration:.8s}
 .pause button{position:relative;z-index:2;background:var(--bg)}
 .pause .sun{z-index:-1;left:auto;right:18px;top:auto;bottom:10px;width:68px;height:68px;margin:0;transform:none;opacity:1}
 .pause .sun::before{inset:-14px;transform:none}.pause .sun::after{inset:-30px;transform:none}
-.pause::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:46%;pointer-events:none;background:radial-gradient(34% 12% at 84% 56%,var(--sky) 40%,transparent),radial-gradient(52% 18% at 66% 82%,var(--sky) 30%,transparent),linear-gradient(transparent 40%,color-mix(in srgb,var(--sky) 70%,transparent))}
+.pause::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:74px;pointer-events:none;background:linear-gradient(transparent,var(--sky) 62%)}
 @media (min-width:600px){.hero,.hero:first-child{margin:0 -20px;border-radius:28px 28px 0 0}}
 /* Beweegung: kuerz a roueg, just wou se eppes erklärt */
 button{transition:transform .12s ease-out}button:active:not(:disabled){transform:scale(.96)}
