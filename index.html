@@ -556,15 +556,24 @@ const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function move(el,frames,ms,opts){
  if(!el?.animate)return;
  if(calm()){frames=frames.map(({transform,translate,...f})=>f);if(!frames.some(f=>"opacity"in f))return}
- el.animate(frames,{duration:ms,easing:"cubic-bezier(.16,1,.3,1)",...opts});
+ return el.animate(frames,{duration:ms,easing:"cubic-bezier(.16,1,.3,1)",...opts});
 }
 const pop=el=>move(el,[{transform:"scale(1.45)"},{transform:"none"}],240);
 const slide=(el,dir)=>move(el,[{transform:`translateX(${dir*32}px)`,opacity:0},{transform:"none",opacity:1}],300);
 const fadeIn=el=>move(el,[{opacity:0},{opacity:1}],220);
+// Den Niwwel: lues op a vill méi lues erëm zou. Nom Neizeechnen (Synchronisatioun) leeft e weider.
+const OUT=1800,BACK=6500;let lifted=-1e9;
+function mist(){
+ const at=performance.now()-lifted;
+ if(at>=OUT+BACK||!S.days[iso(new Date())]?.dry)return;
+ const el=$("app").querySelector(".mist");el?.getAnimations().forEach(x=>x.id==="mist"&&x.cancel());
+ const a=move(el,[{transform:"none",easing:"ease-in-out"},{transform:"translateY(16%) scale(1.18)",opacity:.12,offset:OUT/(OUT+BACK),easing:"ease-in-out"},{transform:"none"}],OUT+BACK,{easing:"linear"});
+ if(a){a.id="mist";a.currentTime=at}
+}
 // Den Haaptmoment: den Niwwel geet op, den Dag vun haut wiisst an d'Zuel kënnt no
 function lift(){
  const q=c=>$("app").querySelector(c);
- move(q(".mist"),[{transform:"none",easing:"ease-in-out"},{transform:"translateY(16%) scale(1.18)",opacity:.12,offset:.45,easing:"ease-in-out"},{transform:"none"}],1600,{easing:"linear"});
+ lifted=performance.now();mist();
  move(q(".big"),[{transform:"translateY(.3em)",opacity:.35},{transform:"none",opacity:1}],600);
  move(q(".trail .now"),[{transform:"none",easing:"ease-out"},{transform:"scaleY(1.6)",offset:.45,easing:"ease-in-out"},{transform:"none"}],700,{delay:200,easing:"linear"});
  move(q(".checkin p"),[{transform:"translateY(10px)",opacity:0},{transform:"none",opacity:1}],400,{delay:120,fill:"backwards"});
@@ -581,7 +590,7 @@ function paint(){
  $("nav").innerHTML=NAV.map(([v,t,p])=>`<button data-go="${v}" ${v===view?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${t}</button>`).join("");
  const h=$("app").querySelector(".hero");
  if(h){const to=+h.dataset.fog;h.style.setProperty("--fog",lastFog);h.offsetWidth;h.style.setProperty("--fog",to);lastFog=to}
- updCalc();
+ updCalc();mist();
  if(shown&&shown!==view){fadeIn($("app"));move($("nav").querySelector("[aria-current] svg"),[{transform:"scaleX(.55)"},{transform:"none"}],260)}
  shown=view;
 }
