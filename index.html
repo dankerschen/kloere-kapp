@@ -145,7 +145,7 @@ button.entry{display:flex;gap:10px;align-items:center;width:100%;text-align:left
 .entry span{flex:1;min-width:0;overflow-wrap:anywhere}.entry b{display:block}
 /* d'Ootempaus: den Dall iwwer de ganzen Ecran, d'Sonn geet mam Otem op an den Niwwel zitt sech zeréck */
 dialog:has(.scene){width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;overflow:hidden;background:var(--sky)}
-.scene{position:relative;height:100%;min-height:420px;overflow:hidden;text-align:center;--breath:4s cubic-bezier(.37,0,.63,1)}
+.scene{isolation:isolate;position:relative;height:100%;min-height:420px;overflow:hidden;text-align:center;--breath:4s cubic-bezier(.37,0,.63,1)}
 .scene .land,.scene .land img,.scene .mist,.scene .veil{position:absolute;inset:0;width:100%;height:100%}
 .scene .land{animation:arrive 2.4s cubic-bezier(.16,1,.3,1) both}
 .scene img{object-fit:cover;object-position:50% 45%;filter:var(--art);transition:transform var(--breath)}
@@ -166,6 +166,13 @@ dialog:has(.scene){width:100%;height:100%;max-width:none;max-height:none;margin:
 dialog[open]:has(.scene){transition-duration:.8s}
 @starting-style{dialog[open]:has(.scene){opacity:0;transform:none}}
 @keyframes arrive{from{transform:scale(1.16)}to{transform:none}}
+/* d'Kaart virun der Paus: d'Rouegbild vum Ecran, d'Sonn hallef am Niwwel */
+.card.pause{isolation:isolate;position:relative;overflow:hidden;border:0;border-radius:22px;background:var(--sky);margin:12px 0;padding:22px 20px}
+.pause p{margin-bottom:20px;padding-right:84px}
+.pause button{position:relative;z-index:2;background:var(--bg)}
+.pause .sun{z-index:-1;left:auto;right:18px;top:auto;bottom:10px;width:68px;height:68px;margin:0;transform:none;opacity:1}
+.pause .sun::before{inset:-14px;transform:none}.pause .sun::after{inset:-30px;transform:none}
+.pause::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:46%;pointer-events:none;background:radial-gradient(34% 12% at 84% 56%,var(--sky) 40%,transparent),radial-gradient(52% 18% at 66% 82%,var(--sky) 30%,transparent),linear-gradient(transparent 40%,color-mix(in srgb,var(--sky) 70%,transparent))}
 @media (min-width:600px){.hero,.hero:first-child{margin:0 -20px;border-radius:28px 28px 0 0}}
 /* Beweegung: kuerz a roueg, just wou se eppes erklärt */
 button{transition:transform .12s ease-out}button:active:not(:disabled){transform:scale(.96)}
@@ -416,7 +423,7 @@ haut(){
  ${i<0?`<div class="card"><h2>Nach ${-i} ${-i===1?"Dag":"Deeg"} bis d'Challenge</h2><p>Den ${start.getDate()}. ${MOUNT[start.getMonth()]} ${start.getFullYear()} geet et lass.</p><button data-go="mei">Astellen</button></div>`:""}
  ${done?`<div class="card"><h2>${c.dry>=S.len?"Challenge gepackt!":"D'Challenge ass eriwwer"}</h2><p>${c.dry} vun ${S.len} Deeg ouni Alkohol. Du kanns ëmmer weider androen.</p><button id="rejoin">Nächst Januar nees matmaachen</button></div>`:""}
  ${run?`<div class="card"><h2>Tipp vum Dag</h2>${tip(i,S.len)}</div>`:""}
- <div class="card"><h2>Eng kuerz Paus?</h2><p class="mute">Eng Minutt roueg ootmen.</p><button id="breathe">Ootmen ufänken</button></div>
+ <div class="card pause"><span class="sun" aria-hidden="true"></span><h2>Eng kuerz Paus?</h2><p class="mute">Eng Minutt roueg ootmen.</p><button id="breathe">Ootmen ufänken</button></div>
  ${statGrid(s)}<p class="mute">Suen, kcal an Eenheete si geschat no denger normaler Woch. <button class="link" data-go="mei">Upassen</button></p>`;
 },
 kal(){
