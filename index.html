@@ -435,11 +435,12 @@ const HINT="kloere-kapp-tipp";let hinted=false;try{hinted=!!localStorage.getItem
 function startHint(){
  if(hinted)return"";
  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
- const install=(ios||/Android/.test(ua))&&!(matchMedia("(display-mode: standalone)").matches||navigator.standalone);
  const login=!!window.FIREBASE_CONFIG&&!user&&!S.owner;
+ // Mat Deeg am Browser fir d'éischt aloggen: déi installéiert App um iPhone gesäit se soss net
+ const install=(ios||/Android/.test(ua))&&!(matchMedia("(display-mode: standalone)").matches||navigator.standalone)&&!(login&&Object.keys(S.days).length);
  if(!install&&!login)return"";
  const share=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4l4 4M7 10H5v11h14V10h-2"/></svg>`;
- return`<div class="card hint"><h2>Nei hei?</h2>${login?`<p>Ouni Aloggen bleiwen deng Deeg nëmmen an dësem Browser.</p>`:""}${install?`<ol><li>${ios?`Maach dës Säit a Safari op, tipp op „Deelen“ ${share} an dann op „Zum Home-Bildschirm“.`:`Maach dës Säit a Chrome op, tipp op d'Menü mat den dräi Punkten an dann op „App installéieren“ oder „Zum Startbildschirm“.`}</li><li>${login?"Maach d'App vum Startbildschierm op a log dech do ënner „Méi“ an.":"Maach d'App vum Startbildschierm op a log dech do nach eng Kéier an."}</li></ol>`:""}
+ return`<div class="card hint"><h2>Nei hei?</h2>${login?`<p>Ouni Aloggen bleiwen deng Deeg nëmmen an dësem Browser.</p>`:""}${install?`<ol><li>${ios?`Maach dës Säit a Safari op, tipp op „Deelen“ ${share} an dann op „Zum Home-Bildschirm“.`:`Maach dës Säit a Chrome op, tipp op d'Menü mat den dräi Punkten an dann op „App installéieren“ oder „Zum Startbildschirm“.`}</li><li>Maach d'App vum Startbildschierm op${login?" a log dech do ënner „Méi“ an":ios?" a log dech do nach eng Kéier an":""}.</li></ol>`:""}
  <div class="row">${!install?'<button data-go="mei">Aloggen</button>':""}<button data-hint>Verstanen</button></div></div>`;
 }
 const NAV=[
