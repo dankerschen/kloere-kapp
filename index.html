@@ -55,6 +55,8 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .card>:last-child{margin-bottom:0}
 h1+.card{border-top:0;padding-top:0}
 
+.hint ol{padding-left:1.3em;margin:10px 0 14px}.hint li{margin:6px 0}
+.hint svg{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* landscape and mist */
 .hero{position:relative;height:clamp(160px,min(78vw,29vh),390px);margin:0 -20px;overflow:hidden;background:var(--sky);--fog:1}
 .hero:first-child{margin-top:calc(-20px - env(safe-area-inset-top))}
@@ -383,6 +385,7 @@ haut(){
  <p class="mute lift">${first?"Dréi hei all Dag an, ob en ouni Alkohol war.":run?`${inYear} ${inYear===1?"Dag":"Deeg"} ouni Alkohol dëst Joer.`:`${period[0].toUpperCase()+period.slice(1)}: ${s.dry} vun ${s.len} Deeg.`}${clear<1?" Mat all Dag ouni Alkohol verzitt sech den Niwwel e bëssen.":""}</p></div>
  <div class="card checkin"><h2>${long(now)}</h2>${run?`<div class="daynum">Dag ${i+1} vun ${S.len}</div>`:""}${e?`<p><i class="key${e.dry?"":" wet"}" aria-hidden="true"></i>${e.dry?"Haut ass en Dag ouni Alkohol. Flott!":"Haut mat Alkohol agedroen."}</p><button data-day="${key}">Änneren</button>`:
   `<p>Wéi war däin Dag?</p><div class="row"><button class="pri" data-quick="${key}">Ouni Alkohol</button><button data-day="${key}" data-wet="1">Mat Alkohol</button></div>`}</div>
+ ${startHint()}
  ${S.why.trim()?`<p class="why">„${esc(S.why.trim())}“</p>`:""}
  ${missed?`<div class="card"><p>Gëschter ass nach net agedroen.</p><button data-day="${y}">Gëschter androen</button></div>`:""}
  ${i<0?`<div class="card"><h2>Nach ${-i} ${-i===1?"Dag":"Deeg"} bis d'Challenge</h2><p>Den ${start.getDate()}. ${MOUNT[start.getMonth()]} ${start.getFullYear()} geet et lass.</p><button data-go="mei">Astellen</button></div>`:""}
@@ -427,6 +430,18 @@ mei(){
  <p class="mute">Gutt ze wëssen: wien all Dag vill drénkt, schwätzt virum Ophale besser mat engem Dokter. Am Noutfall: 112.</p>`;
 }};
 
+// Fir nei Leit: als App installéieren an aloggen, bis „Verstanen“ (nëmmen an dësem Browser)
+const HINT="kloere-kapp-tipp";let hinted=false;try{hinted=!!localStorage.getItem(HINT)}catch(e){}
+function startHint(){
+ if(hinted)return"";
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
+ const install=(ios||/Android/.test(ua))&&!(matchMedia("(display-mode: standalone)").matches||navigator.standalone);
+ const login=!!window.FIREBASE_CONFIG&&!user&&!S.owner;
+ if(!install&&!login)return"";
+ const share=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4l4 4M7 10H5v11h14V10h-2"/></svg>`;
+ return`<div class="card hint"><h2>Nei hei?</h2>${login?`<p>Ouni Aloggen bleiwen deng Deeg nëmmen an dësem Browser.</p>`:""}${install?`<ol><li>${ios?`Maach dës Säit a Safari op, tipp op „Deelen“ ${share} an dann op „Zum Home-Bildschirm“.`:`Maach dës Säit a Chrome op, tipp op d'Menü mat den dräi Punkten an dann op „App installéieren“ oder „Zum Startbildschirm“.`}</li><li>${login?"Maach d'App vum Startbildschierm op a log dech do ënner „Méi“ an.":"Maach d'App vum Startbildschierm op a log dech do nach eng Kéier an."}</li></ol>`:""}
+ <div class="row">${!install?'<button data-go="mei">Aloggen</button>':""}<button data-hint>Verstanen</button></div></div>`;
+}
 const NAV=[
  ["haut","Haut","M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"],
  ["kal","Kalenner","M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M3 10h18M8 3v4M16 3v4"],
@@ -687,6 +702,7 @@ document.addEventListener("click",ev=>{
  else if("discard"in a){delete drafts[draft.key];draft=entryOf(draft.key);drawDay()}
  else if("undo"in a){const f=undo;$("toast").textContent="";undo=null;f?.()}
  else if(b.id==="rejoin"){S.start=(new Date().getFullYear()+1)+"-01-01";S.setT=Date.now();save();render()}
+ else if("hint"in a){hinted=true;try{localStorage.setItem(HINT,"1")}catch(e){}render()}
  else if("close"in a)shut();
  else if(b.id==="breathe")breathe();
  else if(b.id==="export"){const t=$("backup");t.value=JSON.stringify(S);t.select();
