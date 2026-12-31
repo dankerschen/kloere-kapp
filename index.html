@@ -383,7 +383,7 @@ haut(){
  return`<header class="hero" data-fog="${(.92*(1-clear)).toFixed(3)}"><img src="img/dall.webp" alt="" width="900" height="956"><span class="mist"></span><h1>Kloere Kapp</h1></header>
  <div class="count"><div class="big">${run?s.dry:inYear}</div><div><b>${run?`vun ${s.len} Deeg ouni Alkohol`:inYear===1?"Dag ouni Alkohol":"Deeg ouni Alkohol"}</b><div class="mute">${run?period:"am Joer "+now.getFullYear()}</div></div>${trail?`<div class="trail" aria-hidden="true">${trail}</div>`:""}
  <p class="mute lift">${first?"Dréi hei all Dag an, ob en ouni Alkohol war.":run?`${inYear} ${inYear===1?"Dag":"Deeg"} ouni Alkohol dëst Joer.`:`${period[0].toUpperCase()+period.slice(1)}: ${s.dry} vun ${s.len} Deeg.`}${clear<1?" Mat all Dag ouni Alkohol verzitt sech den Niwwel e bëssen.":""}</p></div>
- <div class="card checkin"><h2>${long(now)}</h2>${run?`<div class="daynum">Dag ${i+1} vun ${S.len}</div>`:""}${e?`<p><i class="key${e.dry?"":" wet"}" aria-hidden="true"></i>${e.dry?"Haut ass en Dag ouni Alkohol. Flott!":"Haut mat Alkohol agedroen."}</p><button data-day="${key}">Änneren</button>`:
+ <div class="card checkin"><h2>${long(now)}</h2>${run?`<div class="daynum">Dag ${i+1} vun ${S.len}</div>`:""}${e?`<p><i class="key${e.dry?"":" wet"}" aria-hidden="true"></i>${e.dry?praise(key):"Haut mat Alkohol agedroen."}</p><button data-day="${key}">Änneren</button>`:
   `<p>Wéi war däin Dag?</p><div class="row"><button class="pri" data-quick="${key}">Ouni Alkohol</button><button data-day="${key}" data-wet="1">Mat Alkohol</button></div>`}</div>
  ${startHint()}
  ${S.why.trim()?`<p class="why">„${esc(S.why.trim())}“</p>`:""}
@@ -443,6 +443,9 @@ function startHint(){
  return`<div class="card hint"><h2>Nei hei?</h2>${login?`<p>Ouni Aloggen bleiwen deng Deeg nëmmen an dësem Browser.</p>`:""}${install?`<ol><li>${ios?`Maach dës Säit a Safari op, tipp op „Deelen“ ${share} an dann op „Zum Home-Bildschirm“.`:`Maach dës Säit a Chrome op, tipp op d'Menü mat den dräi Punkten an dann op „App installéieren“ oder „Zum Startbildschirm“.`}</li><li>Maach d'App vum Startbildschierm op${login?" a log dech do ënner „Méi“ an":ios?" a log dech do nach eng Kéier an":""}.</li></ol>`:""}
  <div class="row">${!install?'<button data-go="mei">Aloggen</button>':""}<button data-hint>Verstanen</button></div></div>`;
 }
+// All Dag en anere Saz, deeselwechten de ganzen Dag
+const PRAISE=["Haut ass en Dag ouni Alkohol. Flott!","Haut ouni Alkohol. Gutt gemaach!","En Dag ouni Alkohol méi. Super!","Kloere Kapp haut. Weider esou!","Haut bleift de Kapp kloer. Schéin!","Nees en Dag ouni. Dat leeft!","Haut ouni. Muer freet sech scho mat.","Flott Saach: haut keen Alkohol.","Den Niwwel verzitt sech. Gutt esou!","Haut war Waasserzäit. Prost!","Ouni Alkohol haut. Daumen erop!","Dësen Dag zielt. Bravo!","E kloren Dag am Kalenner. Prima!","Haut ouni Alkohol. Däi Schlof seet Merci.","Tipptopp: haut ouni Alkohol.","Haut näischt gedronk. Ganz staark!","E roueg, kloren Dag. Genéiss en.","Haut ouni. Sou einfach kann et sinn.","Schéinen Dag ouni Alkohol. Chapeau!","Haut ouni Alkohol. Du kanns frou sinn!"];
+const praise=key=>PRAISE[Math.round(parse(key)/864e5)%PRAISE.length];
 const NAV=[
  ["haut","Haut","M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"],
  ["kal","Kalenner","M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M3 10h18M8 3v4M16 3v4"],
