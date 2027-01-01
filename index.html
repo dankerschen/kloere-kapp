@@ -111,6 +111,7 @@ button.mon{display:grid;grid-template-columns:minmax(min-content,5.4em) minmax(3
 .drink+.stats{margin-top:14px}
 .week{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;column-gap:10px;border-top:1px solid var(--line);padding-top:10px}
 .week b{grid-column:1/-1;margin-bottom:4px}
+.week+button,.week+.pick{margin-top:14px}.pick{display:flex;flex-wrap:wrap;gap:8px}.pick .ico{width:32px;height:32px}.link-text{margin:8px 0 0;user-select:all;overflow-wrap:anywhere}
 
 .badge small{display:block}
 .badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 8px;text-align:center;margin-bottom:20px}
@@ -453,8 +454,8 @@ mei(){
  <label>Ufank<input type="date" data-set="start" value="${S.start}"></label>
  <label>Unzuel Deeg<input type="number" min="1" max="366" data-set="len" value="${S.len}"></label>
  <label>Firwat maachen ech mat?<textarea rows="2" maxlength="500" data-set="why">${esc(S.why)}</textarea></label></div>
- <div class="card"><h2>Meng normal Woch</h2><p class="mute">Wéi vill Glieser pro Woch, a wat kascht ee Glas?</p>
- ${DRINKS.map(d=>`<div class="week"><b class="named">${ico(d[2])}${d[1]}</b><label>Glieser pro Woch<input id="w-${d[0]}" type="number" min="0" inputmode="numeric" data-week="${d[0]}" value="${S.week[d[0]]}"></label><label>Präis pro Glas (€)<input id="p-${d[0]}" type="number" min="0" step="0.5" inputmode="decimal" data-price="${d[0]}" value="${S.price[d[0]]}"></label></div>`).join("")}</div>
+ ${weekCard()}
+ <div class="card"><h2>Mat Frënn deelen</h2><p class="mute">Schéck de Link un een, deen och Loscht huet. Deng Deeg ginn net matgeschéckt.</p><button class="pri" data-share>Link deelen</button><p class="mute link-text">${SITE.slice(8,-1)}</p></div>
  <div class="card"><h2>Toun</h2><p class="mute">Roueg Musek beim Ootmen a kuerz Téin beim Androen.</p><button data-sound aria-pressed="${sound}">${sound?"Toun ausmaachen":"Toun umaachen"}</button></div>
  <div class="card"><h2>Sécherung</h2><p class="mute">Zousätzlech zum Konto kanns du de Code kopéieren an als Sécherung halen. Importéiere féiert d'Donnéeë zesummen, wat méi nei ass, bleift.</p>
  <textarea id="backup" rows="3" aria-label="Sécherungscode" placeholder="Code hei apechen"></textarea>
@@ -475,6 +476,21 @@ function startHint(){
  const share=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4l4 4M7 10H5v11h14V10h-2"/></svg>`;
  return`<div class="card hint"><h2>Nei hei?</h2>${login?`<p>Ouni Aloggen bleiwen deng Deeg nëmmen an dësem Browser.</p>`:""}${install?`<ol><li>${ios?`Maach dës Säit a Safari op, tipp op „Deelen“ ${share} an dann op „Zum Home-Bildschirm“.`:`Maach dës Säit a Chrome op, tipp op d'Menü mat den dräi Punkten an dann op „App installéieren“ oder „Zum Startbildschirm“.`}</li><li>Maach d'App vum Startbildschierm op${login?" a log dech do ënner „Méi“ an":ios?" a log dech do nach eng Kéier an":""}.</li></ol>`:""}
  <div class="row">${!install?'<button data-go="mei">Aloggen</button>':""}<button data-hint>Verstanen</button></div></div>`;
+}
+// Meng normal Woch: nëmmen dat, wat ee wierklech drénkt. Bäigesatenes bleift stoen, och nach mat 0 Glieser.
+const added=new Set();let picking=false;
+function weekCard(){
+ const mine=DRINKS.filter(d=>S.week[d[0]]>0||added.has(d[0])),rest=DRINKS.filter(d=>!mine.includes(d));
+ return`<div class="card"><h2>Meng normal Woch</h2><p class="mute">${mine.length?"Wéi vill Glieser pro Woch, a wat kascht ee Glas? Mat 0 Glieser fält e Gedrénks aus der Lëscht.":"Nach näischt an der Lëscht."}</p>
+ ${mine.map(d=>`<div class="week"><b class="named">${ico(d[2])}${d[1]}</b><label>Glieser pro Woch<input id="w-${d[0]}" type="number" min="0" inputmode="numeric" data-week="${d[0]}" value="${S.week[d[0]]}"></label><label>Präis pro Glas (€)<input id="p-${d[0]}" type="number" min="0" step="0.5" inputmode="decimal" data-price="${d[0]}" value="${S.price[d[0]]}"></label></div>`).join("")}
+ ${!rest.length?"":picking?`<div class="pick" role="group" aria-label="Gedrénks auswielen">${rest.map(d=>`<button class="named" data-drink="${d[0]}">${ico(d[2])}${d[1]}</button>`).join("")}</div>`:`<button data-pick>Gedrénks derbäisetzen</button>`}</div>`;
+}
+// Deelen: nëmmen de Link op d'App, ni eppes vun den Donnéeën
+const SITE="https://dankerschen.github.io/kloere-kapp/";
+function shareApp(){
+ const copy=()=>{const fail=()=>toast("Kopéiere geet hei net. De Link steet ënnert dem Knäppchen.",null,5000);navigator.clipboard?navigator.clipboard.writeText(SITE).then(()=>toast("Link kopéiert"),fail):fail()};
+ if(!navigator.share)return copy();
+ navigator.share({title:"Kloere Kapp",text:"Ziel deng Deeg ouni Alkohol.",url:SITE}).catch(e=>{if(e.name!=="AbortError")copy()});
 }
 // All Dag en anere Saz, deeselwechten de ganzen Dag
 const PRAISE=["Schéin, haut bass de ouni Alkohol auskomm.","Gutt gemaach, dat war et fir haut.","Nach een dobäi. Weider esou!","Haut näischt gedronk? Staark!","Muer de Moie wäerts de frou sinn.","Dat leeft jo gutt bei dir.","Kuck, et geet och ouni.","Den Niwwel ass erëm e bësse méi dënn.","Haut war et Waasser. Och gutt!","Daumen erop vun eis.","Dësen Dag zielt mat.","Däi Kapp bleift haut kloer.","Keen Drama, just en Dag ouni Alkohol.","Dat hues de gutt hikritt.","Respekt, dat war eng gutt Entscheedung.","E rouegen Owend ass och eppes Schéines.","Sou einfach kann et sinn.","Chapeau fir haut!","Du däerfs roueg e bësse stolz sinn.","Haut ouni. Tipptopp!"];
@@ -662,6 +678,7 @@ function keepFocus(draw){
 }
 function render(){keepFocus(paint)}
 function paint(){
+ if(shown!==view){added.clear();picking=false}
  $("app").innerHTML=(saveOk?"":`<div class="card">Dëse Browser späichert näischt. Benotz de Sécherungscode ënner „Méi“.</div>`)+VIEWS[view]();
  $("nav").innerHTML=NAV.map(([v,t,p])=>`<button data-go="${v}" ${v===view?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${t}</button>`).join("");
  const h=$("app").querySelector(".hero");
@@ -768,6 +785,9 @@ document.addEventListener("click",ev=>{
  else if("undo"in a){const f=undo;$("toast").textContent="";undo=null;f?.()}
  else if(b.id==="rejoin"){S.start=(new Date().getFullYear()+1)+"-01-01";S.setT=Date.now();save();render()}
  else if("hint"in a){hinted=true;try{localStorage.setItem(HINT,"1")}catch(e){}render()}
+ else if("pick"in a){picking=true;render();$("app").querySelector(".pick button").focus()}
+ else if(a.drink){added.add(a.drink);picking=false;render();$("w-"+a.drink).focus();$("w-"+a.drink).select()}
+ else if("share"in a)shareApp();
  else if("sound"in a)setSound(!sound);
  else if("close"in a)shut();
  else if(b.id==="breathe")breathe();
