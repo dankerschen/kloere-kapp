@@ -110,7 +110,7 @@ button.mon{display:grid;grid-template-columns:minmax(min-content,5.4em) minmax(3
 .drink button{width:44px;height:44px;padding:0;font-size:1.3rem}.drink output{width:28px;text-align:center;font-weight:700;font-size:1.15rem}
 .drink+.stats{margin-top:14px}
 .week{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;column-gap:10px;border-top:1px solid var(--line);padding-top:10px}
-.week b{grid-column:1/-1;margin-bottom:4px}
+.week .head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.week .head .link{flex:none}
 .week+button,.week+.pick{margin-top:14px}.pick{display:flex;flex-wrap:wrap;gap:8px}.pick .ico{width:32px;height:32px}.qr{display:block;width:185px;height:185px;border-radius:12px;margin:0 auto 8px}.qr+p{text-align:center;margin:0 0 14px}.link-text{margin:8px 0 0;user-select:all;overflow-wrap:anywhere}
 
 .badge small{display:block}
@@ -481,9 +481,15 @@ function startHint(){
 const added=new Set();let picking=false;
 function weekCard(){
  const mine=DRINKS.filter(d=>S.week[d[0]]>0||added.has(d[0])),rest=DRINKS.filter(d=>!mine.includes(d));
- return`<div class="card"><h2>Meng normal Woch</h2><p class="mute">${mine.length?"Wéi vill Glieser pro Woch, a wat kascht ee Glas? Mat 0 Glieser fält e Gedrénks aus der Lëscht.":"Nach näischt an der Lëscht."}</p>
- ${mine.map(d=>`<div class="week"><b class="named">${ico(d[2])}${d[1]}</b><label>Glieser pro Woch<input id="w-${d[0]}" type="number" min="0" inputmode="numeric" data-week="${d[0]}" value="${S.week[d[0]]}"></label><label>Präis pro Glas (€)<input id="p-${d[0]}" type="number" min="0" step="0.5" inputmode="decimal" data-price="${d[0]}" value="${S.price[d[0]]}"></label></div>`).join("")}
- ${!rest.length?"":picking?`<div class="pick" role="group" aria-label="Gedrénks auswielen">${rest.map(d=>`<button class="named" data-drink="${d[0]}">${ico(d[2])}${d[1]}</button>`).join("")}</div>`:`<button data-pick>Gedrénks derbäisetzen</button>`}</div>`;
+ return`<div class="card"><h2>Meng normal Woch</h2><p class="mute">${mine.length?"Wéi vill Glieser pro Woch, a wat kascht ee Glas?":"Nach näischt an der Lëscht."}</p>
+ ${mine.map(d=>`<div class="week"><div class="head"><b class="named">${ico(d[2])}${d[1]}</b><button class="link" data-remove="${d[0]}" aria-label="${d[1]} ewechhuelen">Ewechhuelen</button></div><label>Glieser pro Woch<input id="w-${d[0]}" type="number" min="0" inputmode="numeric" data-week="${d[0]}" value="${S.week[d[0]]}"></label><label>Präis pro Glas (€)<input id="p-${d[0]}" type="number" min="0" step="0.5" inputmode="decimal" data-price="${d[0]}" value="${S.price[d[0]]}"></label></div>`).join("")}
+ ${!rest.length?"":picking?`<div class="pick" role="group" aria-label="Gedrénks auswielen">${rest.map(d=>`<button class="named" data-drink="${d[0]}">${ico(d[2])}${d[1]}</button>`).join("")}<button class="link" data-cancel>Ofbriechen</button></div>`:`<button data-pick>Gedrénks derbäisetzen</button>`}</div>`;
+}
+function removeDrink(id){
+ const n=S.week[id],name=DRINKS.find(d=>d[0]===id)[1];
+ const put=v=>{S.week[id]=v;S.setT=Date.now();save();render()};
+ keepMoney();added.delete(id);put(0);
+ toast(name+" ewechgeholl",()=>{added.add(id);put(n)});
 }
 // Deelen: nëmmen de Link op d'App, ni eppes vun den Donnéeën
 // QR-Code vu SITE, eemol mat segno gemaach: ännert d'Adress, da muss en nei
@@ -789,6 +795,8 @@ document.addEventListener("click",ev=>{
  else if("hint"in a){hinted=true;try{localStorage.setItem(HINT,"1")}catch(e){}render()}
  else if("pick"in a){picking=true;render();$("app").querySelector(".pick button").focus()}
  else if(a.drink){added.add(a.drink);picking=false;render();$("w-"+a.drink).focus();$("w-"+a.drink).select()}
+ else if(a.remove)removeDrink(a.remove);
+ else if("cancel"in a){picking=false;render();$("app").querySelector("[data-pick]").focus()}
  else if("share"in a)shareApp();
  else if("sound"in a)setSound(!sound);
  else if("close"in a)shut();
@@ -824,12 +832,12 @@ document.addEventListener("change",ev=>{
  toast(a.set==="len"?`Tëscht 1 an 366 Deeg. Gespäichert: ${real}.`:a.set==="start"?"Gëff en Datum un.":`Tëscht 0 an 999. Gespäichert: ${real}.`);
 });
 // Verdéngte Suen-Badge bleiwen, och wann d'Präisser sech änneren
-document.addEventListener("focusin",ev=>{
- const a=ev.target.dataset;if(!a.week&&!a.price)return;
+function keepMoney(){
  const all=allStats();
  for(const[,list]of BADGES)for(const[id,,,f]of list)if(id.startsWith("money")&&f(all))S.won[id]=1;
  store();
-});
+}
+document.addEventListener("focusin",ev=>{const a=ev.target.dataset;if(a.week||a.price)keepMoney()});
 document.addEventListener("submit",ev=>{ev.preventDefault();if(ev.target.id==="login")account("signin")});
 
 window.claude?.hot?.snapshot(()=>({view,draft,calc}));
